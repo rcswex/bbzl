@@ -2011,49 +2011,59 @@ input[type=range]:hover::-webkit-slider-thumb {
   }
 }
 
-/* 结果来源只有在与当前字库不同的时候才提供切换操作。 */
+/* 两个紫色标签始终同色。待生成时正文、复制和统计仍属于上一次的结果。 */
+body[data-theme="custom"],body[data-edition="pro"] {
+  --accent: #c0aeff;
+  --tint: #eae5fe;
+  --swash: #ffe373;
+}
+
+.result[data-bank="custom"] {--paperlight:#eae5fe}
+#source[data-kind="thunder"] {background:#fff1b3}
+#source[data-kind="motion"] {background:#ffe2ec}
+#source[data-kind="custom"],.result[data-bank="custom"] #resultName {
+  background: #eae5fe;
+  color: #493681;
+}
 .history #resultName {
-  display: block;
-  margin-left: 0;
-  margin-right: 2px;
-  white-space: nowrap;
-  min-width: 0;
-  opacity: 1;
-  font-weight: 680;
+  display:block;
+  margin-left:0;
+  margin-right:2px;
+  white-space:nowrap;
+  opacity:1;
+  font-weight:680;
 }
-.history #resultName:enabled {
-  border: 1.5px solid var(--ink);
-  box-shadow: 1px 2px 0 var(--ink);
-  padding: 3px 8px;
-  max-width: 154px;
+#pendingLabel {
+  color:#615679;
+  font-size:12px;
+  white-space:nowrap;
 }
-.history #resultName:enabled::before {
-  content: "切到";
+#recallCustom {color:#5c439a}
+#recallCustom:hover {background:#eae5fe}
+@media(max-width: 975px) and (min-width: 861px), (max-width: 640px) {
+  .configActions #restore:not(:disabled) span, .configActions #recallCustom span {display:inline}
+  .configActions #restore:not(:disabled) .ic, .configActions #recallCustom .ic {display:none}
+  .configActions #recallCustom {background:#eae5fe;border-radius:7px;padding-inline:6px}
+  .configActions #restore:disabled {display:none}
 }
-.history #resultName:enabled:hover {
-  background: var(--inkline);
-  transform: translateY(-1px);
+@media(max-width:375px) {
+  #pendingLabel {font-size:11px}
+  .configActions #recallCustom {padding-inline:4px}
 }
-.history #resultName:enabled:active {
-  transform: translateY(1px);
-  box-shadow: none;
+@media(max-width:335px) {
+  .configActions #restore:not(:disabled),.configActions #recallCustom {letter-spacing:-.03em;padding-inline:3px}
+  .config .fileBadge {padding-inline:6px}
 }
 .history .actions {flex-wrap: wrap}
 .history .square, .history #stats, .history #pos, #lineMode {flex-shrink: 0}
 .history #pos {white-space: nowrap}
 .history #resultName:disabled {cursor: default}
 @media (max-width: 600px) {
-  .history #resultName:enabled {
-    max-width: 86px;
-    padding: 3px 6px;
-    margin-left: 0;
-  }
   .history:has(#clipnote:not([hidden])) #resultName {display: block}
   .history .actions {row-gap: 5px}
   #generate {letter-spacing: 0; gap: 6px}
 }
 @media (max-width: 365px) {
-  .history #resultName:enabled {font-size: 11px; padding: 3px 4px}
   #generate {font-size: 14px; gap: 4px}
 }
 
@@ -2189,7 +2199,20 @@ header {z-index: 5}
   border-radius: 9px;
   box-shadow: 1px 2px 0 var(--ink);
 }
+#cat[data-bank="custom"] {
+  transform: rotate(-3deg) scale(.96);
+  transform-origin: 51% 74%;
+}
+#cat[data-bank="custom"].laugh {animation: eureka .64s ease-in-out}
+@keyframes eureka {
+  0%,100% {transform:rotate(-3deg) scale(.96)}
+  17% {transform:translateY(1%) rotate(-9deg) scale(.89)}
+  42% {transform:translateY(-5%) rotate(6deg) scale(.99)}
+  65% {transform:rotate(-6deg) scale(.94)}
+  82% {transform:translateY(-1%) rotate(1deg) scale(.97)}
+}
 #proEdition .editionIcon {background: #ded6ff}
+#proMascot {display:block;width:31px;height:31px;object-fit:contain;pointer-events:none}
 .editionText {display: grid;gap: 3px}
 .editionText strong {font-weight: 800;font-size: 15px}
 .editionText small {font-size: 12px;font-weight: 500;color: #514d60;line-height: 1.45;text-wrap:balance}

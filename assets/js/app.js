@@ -4,7 +4,7 @@
 const $=id=>document.getElementById(id);
 const defaultLength=100;
 let bank='thunder', baseline, opts, sourceName=BANKS[bank].name;
-let current=null, dirty=false, timer, noticeTimer, uploadID=0;
+let current=null, timer, noticeTimer, uploadID=0;
 const ini=$('ini'), panel=$('configPanel'), dialog=$('editorDialog'), info=$('info'), out=$('output');
 
 // 编辑器展开、收起和配置检查时更换图标。
@@ -169,7 +169,7 @@ function sessionFor(key,mode){
   return draft;
 }
 
-function loadRates(mode,selected,previousKind){
+function loadRates(mode,selected){
   const next = availableRates(current);
   const target = sessionFor(selected,mode);
   const entering = target!==session;
@@ -181,8 +181,8 @@ function loadRates(mode,selected,previousKind){
     session.length = defaultLength;
     session.rates = null;
   }
-  if(mode==='import') session.rates = null;
-  if(entering || !session.rates || mode==='switch' || previousKind!==selected || newDefaults){
+  if(mode==='import'&&!session.records.length)session.rates=null;
+  if(entering || !session.rates || mode==='switch' || newDefaults){
     // 手动编辑字库正文时，如概率行未变则沿用面板设置。
     const editing = selected==='custom' && mode==='sync' && !newDefaults;
     const chosen = session.rates || (editing ? ratesFrom(opts) : next);
@@ -192,19 +192,78 @@ function loadRates(mode,selected,previousKind){
   }
 }
 const logo=$('cat');
-const yellowCat={src:logo.getAttribute('src'),alt:logo.alt};
-const pinkCat={src:logo.dataset.motionSrc,alt:'闭眼微笑，随着音乐翩翩起舞的粉猫'};
+const catArt={
+  thunder:{src:logo.getAttribute('src'),alt:logo.alt},
+  motion:{src:logo.dataset.motionSrc,alt:'闭眼微笑，随着音乐翩翩起舞的粉猫'},
+  custom:{src:logo.dataset.customSrc,alt:'戴着墨镜、举起扳手的紫色灵感猫'}
+};
 logo.removeAttribute('data-motion-src');
+logo.removeAttribute('data-custom-src');
+// 专业版和自定配置共用一张紫猫，单文件中也只嵌入一次。
+$('proMascot').src=catArt.custom.src;
 function syncCat(kind){
-  const key=kind==='motion'?'motion':'thunder';
+  const key=document.body.dataset.edition==='pro'?'custom':kind;
   if(logo.dataset.bank===key)return;
-  const art=key==='motion'?pinkCat:yellowCat;
+  const art=catArt[key];
   logo.classList.remove('laugh');
   logo.dataset.bank=key;logo.alt=art.alt;logo.src=art.src;
-  $('decoration').src='./assets/images/header-'+key+'.svg';
+  const decoration=$('decoration');
+  if(decoration)decoration.src='./assets/images/header-'+key+'.svg';
 }
-function updateConfig(mode='sync',parsed=null){
+// 内置原文只在启动时保存一次。编辑、粘贴、导入均进入自定，不根据原文猜测来源。
+let activeKind='thunder', savedCustom=null, displayedSession=null;
+const builtinText=Object.create(null);
+function initBuiltinText(){
+  for(const id of Object.keys(BANKS))builtinText[id]=BANKS[id].ini;
+  Object.freeze(builtinText);
+}
+const bankName=key=>key==='custom'?'自定':BANKS[key].name;
+function saveEditorPosition(){
+  session.editorX=ini.scrollLeft;
+  session.editorY=ini.scrollTop;
+}
+function showEditorPosition(){
+  ini.scrollLeft=session.editorX;
+  ini.scrollTop=session.editorY;
+  numbers();
+}
+function showKind(key){
+  activeKind=key;
+  const custom=key==='custom';
+  if(!custom)bank=key;
+  const label=bankName(key);
+  const source=$('source');
+  source.dataset.kind=key;
+  source.textContent=label;
+  source.title=custom?'自定 · '+sourceName:'内置 · '+label;
+  document.body.dataset.theme=key;
+  out.closest('.result').dataset.bank=key;
+  $('resultName').textContent=label;
+  for(const id of Object.keys(BANKS))$(id).setAttribute('aria-pressed',String(id===key));
+  const restore=$('restore'),back=$('recallCustom');
+  restore.disabled=!custom;
+  restore.hidden=!custom&&!!savedCustom;
+  restore.title='恢复内置「'+bankName(bank)+'」';
+  restore.setAttribute('aria-label',restore.title);
+  back.hidden=custom||!savedCustom;
+  syncCat(key);
+}
+
+function beginCustom(name){
+  stopLengthTimer();
   clearTimeout(timer);
+  const entering=activeKind!=='custom';
+  if(entering)saveEditorPosition();
+  sourceName=name;
+  current=null;
+  $('exportIni').disabled=true;
+  $('toast').hidden=true;
+  if(entering)showKind('custom');
+  syncResultControls(true);
+}
+
+function updateConfig(mode='sync',parsed=null){
+  clearTimeout(timer);timer=null;
   const summary=$('summary');
   summary.className='';summary.replaceChildren();
   try{
@@ -221,160 +280,135 @@ function updateConfig(mode='sync',parsed=null){
   }
   $('exportIni').disabled=!current;
   if(!current){
-    $('source').dataset.kind='custom';
-    $('source').textContent='配置有误';$('source').title=summary.textContent;
-    $('restore').disabled=false;
+    $('source').title=summary.textContent;
     syncResultControls();numbers();return null;
   }
-  const previousKind=$('source').dataset.kind;
-  const selected=matchBuiltin(ini.value)||'custom';
-  const theme=selected==='custom'?matchBankBody(ini.value):selected;
-  $('source').dataset.kind=selected;
-  if(theme)bank=theme;
+  if(activeKind==='custom')$('source').title='自定 · '+sourceName;
   $('fixedRow').hidden=!current.fixed.length;
   $('fixedRange').disabled=$('fixedNum').disabled=!current.fixed.length;
-  loadRates(mode,selected,previousKind);
-  document.body.dataset.theme=theme||selected;
-  syncCat(theme||selected);
-  $('source').textContent=selected==='custom'?(dirty?'自定义':sourceName):BANKS[bank].name;
-  $('source').title=selected==='custom'?sourceName+' · 自定义':'内置 · '+BANKS[bank].name;
-  for(const k of Object.keys(BANKS))$(k).setAttribute('aria-pressed',String(selected===k));
-  $('restore').disabled=selected!=='custom';
+  loadRates(mode,activeKind);
   syncResultControls();numbers();return current;
 }
-// 仅在导入旧版原样配置时替换副库，保留用户手动编辑的字库。
-function importINIText(text){
-  const upgraded=upgradeINI(text);
-  const value=upgraded.trim();
-  const oldThunder=BANKS.thunder.body.replace('【副库】舒','【副库】'+'弟舒');
-  if(value===oldThunder||value===oldThunder+'\n'+rateLine(BANKS.thunder.rates))return BUILTIN.thunder;
-  for(const preset of Object.values(BANKS))if(value===preset.body)return preset.ini;
-  return upgraded;
-}
-function matchBankBody(text){
-  const body=bankBody(text);
-  return Object.keys(BANKS).find(k=>body===BANKS[k].body);
-}
-function matchBuiltin(text){
-  const value=text.trim();
-  return Object.keys(BANKS).find(k=>value===BANKS[k].ini.trim());
+// 同一份自定配置再次粘贴或导入时，恢复该配置的历史，不另抽一条。
+function finishCustom(automatic,parsed=null){
+  if(!updateConfig(automatic?'import':'sync',parsed))return;
+  const prior=session.records[session.index];
+  if(prior)drawRecord(prior);
+  else if(automatic){
+    const adjusted=ratesDiffer(current.rates,baseline);
+    if(generate(true)&&adjusted)notice('已按可用栏目调整概率。');
+  }
 }
 function applyINI(text,name){
-  text=importINIText(text);
-  const result=parseINI(text);
-  const match=matchBuiltin(text);
-  if(match)name=BANKS[match].name;
-  ini.value=text;ini.scrollTop=0;ini.scrollLeft=0;sourceName=name;dirty=false;
-  updateConfig('import',result);
-  const changed=ratesDiffer(result.rates,baseline);
-  if(generate(true)&&changed)notice('已载入 '+name+'，已按可用栏目调整概率。');
+  const value=upgradeINI(text);
+  const parsed=parseINI(value);
+  beginCustom(name||'导入的 INI');
+  ini.value=value;ini.scrollTop=ini.scrollLeft=0;
+  finishCustom(true,parsed);
 }
-
 function stopLengthTimer(){
   clearTimeout(lengthTimer);
-  lengthTimer = null;
+  lengthTimer=null;
 }
-
-function canReplaceEditor(){
-  if(!dirty || matchBuiltin(ini.value)) return true;
-  if(confirm('切换字库会覆盖当前编辑内容，继续切换吗？')) return true;
-  updateConfig();
-  return false;
-}
-
-function setBank(key){
-  const preset = BANKS[key];
-  if(!preset) return;
-  const dest = sessions[key];
-  const same = current && matchBuiltin(ini.value)===key && session===dest;
-  const prior = dest.records[dest.index];
-  if(same && prior && displayed===prior) return;
-  if(!same && !canReplaceEditor()) return;
-
+function cancelPending(){
   stopLengthTimer();
+  clearTimeout(timer);timer=null;
   uploadID++;
-  if(!same){
-    if(current && $('source').dataset.kind!=='custom'){
-      session.editorX = ini.scrollLeft;
-      session.editorY = ini.scrollTop;
-    }
-    preset.parsed ??= parseINI(preset.ini);
-    ini.value = preset.ini;
-    sourceName = preset.name;
-    dirty = false;
-    updateConfig('switch',preset.parsed);
-    ini.scrollLeft = dest.editorX;
-    ini.scrollTop = dest.editorY;
-    numbers();
-  }
-  $('toast').hidden = true;
-  if(prior) drawRecord(prior);
+  $('toast').hidden=true;
+}
+function setBank(key){
+  if(!Object.hasOwn(BANKS,key))return;
+  if(activeKind===key){uploadID++;return}
+  const editing=timer!=null;
+  cancelPending();
+  if(activeKind==='custom'){
+    if(editing)updateConfig();
+    savedCustom={text:ini.value,sourceName,opts:{...opts},baseline:{...baseline},
+      session,x:ini.scrollLeft,y:ini.scrollTop};
+  }else saveEditorPosition();
+  const preset=BANKS[key];
+  preset.parsed??=parseINI(builtinText[key]);
+  ini.value=builtinText[key];
+  sourceName=preset.name;
+  showKind(key);
+  updateConfig('switch',preset.parsed);
+  showEditorPosition();
+  const prior=session.records[session.index];
+  if(prior)drawRecord(prior);
   else generate(true);
 }
-
+function recallCustom(){
+  if(activeKind==='custom'||!savedCustom)return;
+  cancelPending();
+  const draft=savedCustom;
+  beginCustom(draft.sourceName);
+  ini.value=draft.text;
+  opts={...draft.opts};baseline={...draft.baseline};
+  session=draft.session;
+  refreshControls();
+  if(updateConfig()){
+    const prior=session.records[session.index];
+    if(prior)drawRecord(prior);
+  }
+  ini.scrollLeft=draft.x;ini.scrollTop=draft.y;numbers();
+}
 function moveInHistory(delta){
-  if(!current || session.records[session.index]!==displayed) return;
-  const entry = session.records[session.index+delta];
-  if(entry) drawRecord(entry);
+  if(!current||session.records[session.index]!==displayed)return;
+  const entry=session.records[session.index+delta];
+  if(entry)drawRecord(entry);
 }
-
-// 手动编辑 INI 尚未生成时，可以由上次的结果回到原配置。
-function useDisplayedBank(){
-  const record = displayed;
-  if(!record || $('resultName').disabled) return;
-  if(record.bankKey!=='custom') return setBank(record.bankKey);
-  if(!canReplaceEditor()) return;
-  stopLengthTimer();
-  uploadID++;
-  ini.value = record.snapshot;
-  ini.scrollTop = ini.scrollLeft = 0;
-  sourceName = record.name;
-  dirty = record.unsaved;
-  if(updateConfig('sync')) drawRecord(record);
-}
-
-function syncResultControls(){
-  const record = displayed;
-  if(!record) return;
-  const key = $('source').dataset.kind;
-  const aligned = !!current && session.records[session.index]===record;
-  const name = BANKS[key]?.name || '自定义';
-  const chip = $('resultName');
-  const label = record.bankKey==='custom' && !aligned ? '自定义' : record.name;
-  if(chip.textContent!==label) chip.textContent = label;
-  chip.disabled = aligned;
-  chip.title = aligned ? record.name+' · 本库历史' : '切到「'+record.name+'」，保留这条结果';
-  chip.setAttribute('aria-label',aligned ? '结果字库为'+record.name : chip.title);
-  $('prev').disabled = !aligned || session.index<=0;
-  $('next').disabled = !aligned || session.index>=session.records.length-1;
-  const mismatch = opts.length!==record.opts.length;
-  const caption = mismatch ? '生成 '+opts.length+' 字' : '生成文本';
-  if($('generateLabel').textContent!==caption) $('generateLabel').textContent = caption;
-  $('generate').title = '按当前设置生成'+name+'文本，共 '+opts.length+' 字';
-  $('count').title = '当前结果 '+record.opts.length+' 字'+(mismatch?'，下次生成 '+opts.length+' 字':'');
+function syncResultControls(editing=false){
+  const record=displayed;
+  if(!record)return;
+  const aligned=!!current&&session.records[session.index]===record&&record.bankKey===activeKind;
+  const label=bankName(activeKind),chip=$('resultName');
+  const note=$('pendingLabel');
+  const hint='仍显示上次的「'+record.name+'」结果。';
+  chip.title=aligned?label+' · 本库历史':label+' · '+hint;
+  chip.setAttribute('aria-label','当前配置为'+label);
+  note.hidden=aligned;
+  note.textContent=aligned?'':current||editing?'待生成':'请检查 INI';
+  note.title=hint+'生成后更新。';
+  $('stats').querySelector('span').textContent=aligned?'本次统计':'上次统计';
+  $('stats').setAttribute('aria-label',aligned?'本次统计':'上次统计，'+record.name);
+  $('historyBar').setAttribute('aria-label',aligned?label+'的历史记录':label+'配置，'+hint);
+  for(const id of ['prev','next','pos'])$(id).hidden=!aligned;
+  $('prev').disabled=!aligned||session.index<=0;
+  $('next').disabled=!aligned||session.index>=session.records.length-1;
+  const mismatch=opts.length!==record.opts.length;
+  const caption=mismatch?'生成 '+opts.length+' 字':'生成文本';
+  if($('generateLabel').textContent!==caption)$('generateLabel').textContent=caption;
+  $('generate').title='按当前设置生成'+label+'文本，共 '+opts.length+' 字';
+  $('count').title=(aligned?'当前结果 ':'上次「'+record.name+'」结果 ')+record.opts.length+' 字'+(mismatch?'，下次生成 '+opts.length+' 字':'');
   for(const [id,state] of Object.entries(sessions)){
-    const title = BANKS[id].name;
-    $(id).title = state.records.length ?
-      title+' · 目标 '+state.length+' 字 · 第 '+(state.index+1)+' / '+state.records.length+' 条' :
+    const title=BANKS[id].name;
+    $(id).title=state.records.length?
+      title+' · 目标 '+state.length+' 字 · 第 '+(state.index+1)+' / '+state.records.length+' 条':
       '首次打开'+title+'，自动生成 '+state.length+' 字';
   }
 }
 function configure(){
-  for(const k of Object.keys(BANKS)) $(k).onclick=()=>setBank(k);
-  $('resultName').onclick=useDisplayedBank;
+  for(const k of Object.keys(BANKS))$(k).onclick=()=>setBank(k);
   $('restore').onclick=()=>setBank(bank);
+  $('recallCustom').onclick=recallCustom;
   ini.addEventListener('scroll',numbers);
+  let replacing=null;
+  ini.addEventListener('beforeinput',e=>{
+    replacing=e.inputType==='insertFromPaste'?ini.selectionStart===0&&ini.selectionEnd===ini.value.length:null;
+  });
   ini.addEventListener('input',e=>{
-    stopLengthTimer();uploadID++;dirty=true;
-    const fullPaste=e.inputType==='insertFromPaste'&&/【|\[/.test(ini.value);
-    if(fullPaste){const upgraded=importINIText(ini.value);if(upgraded!==ini.value)ini.value=upgraded}
-    clearTimeout(timer);
-    timer=setTimeout(()=>{
-      if(updateConfig(fullPaste?'import':'sync')&&fullPaste){
-        const adjusted=ratesDiffer(current.rates,baseline);
-        if(generate(true)&&adjusted)notice('已按可用栏目调整概率。');
-      }
-    },75);
+    uploadID++;
+    const paste=e.inputType==='insertFromPaste';
+    const full=paste&&(replacing??(e.data!=null&&e.data.replace(/\r\n?/g,'\n')===ini.value));
+    replacing=null;
+    beginCustom(full?'剪贴板':'手动编辑');
+    if(full){
+      const upgraded=upgradeINI(ini.value);
+      if(upgraded!==ini.value)ini.value=upgraded;
+      finishCustom(true);
+    }else{
+      timer=setTimeout(()=>finishCustom(false),75);
+    }
   });
   $('expand').onclick=()=>{
     if(dialog.open){dialog.close();return}
@@ -386,15 +420,17 @@ function configure(){
   dialog.onclose=()=>{
     document.querySelector('main').append(panel);$('done').hidden=true;
     $('expand').innerHTML=icon('expand');$('expand').title='展开编辑';$('expand').setAttribute('aria-label','展开配置编辑器');
-    $('expand').focus({preventScroll:true});ini.scrollTop=0;numbers();updateConfig();
+    $('expand').focus({preventScroll:true});ini.scrollTop=0;numbers();if(timer!=null)finishCustom(false);
   };
   $('paste').onclick=async()=>{
+    const request=++uploadID;
     let v;
     try{v=await navigator.clipboard.readText()}catch{}
+    if(request!==uploadID)return;
     if(!v){
       ini.focus();ini.select();notice('已选中配置区，请按 Ctrl / ⌘ + V 粘贴，或在手机上长按粘贴。');return
     }
-    try{uploadID++;applyINI(v,'剪贴板');dirty=true}catch(e){notice(e.message,true)}
+    try{applyINI(v,'剪贴板')}catch(e){notice(e.message,true)}
   };
   $('importBtn').onclick=()=>$('file').click();
   $('file').onchange=()=>{const f=$('file').files[0];$('file').value='';if(f)readFile(f)};
@@ -468,7 +504,7 @@ function renderReading(keepScroll=false){
   if(!record)return;
   const top=keepScroll?out.scrollTop:0;
   $('lineMode').hidden=!record.cuts;
-  const readingMode=session.readingMode;
+  const readingMode=displayedSession.readingMode;
   $('lineMode').value=readingMode;
   out.textContent=record.cuts?readableThunder(record.text,record.cuts,readingMode,readingWidth(),record.spans):record.text;
   out.scrollTop=top;
@@ -482,7 +518,7 @@ function drawRecord(record,fresh=false){
   const same = record===displayed;
   if(!same && displayed) displayed.scrollTop = out.scrollTop;
   displayed = record;
-  out.closest('.result').dataset.bank = record.bankKey;
+  displayedSession=session;
   $('count').textContent = record.opts.length.toLocaleString('zh-CN')+' 字';
   $('stats').title = record.name+' · 抽取统计';
   $('clipnote').hidden = !record.clipped;
@@ -503,8 +539,6 @@ function addRecord(record){
   // 在中间翻页时点生成，也追加到末尾，不截去后面的结果。
   session.records.push(record);
   if(record.bankKey==='custom'){
-    record.snapshot = session.snapshot;
-    record.unsaved = dirty;
     customSessions.set(session.snapshot,session);
     customTimeline.push(session);
     if(customTimeline.length>historyLimit){
@@ -526,8 +560,8 @@ function generate(automatic=false){
     refreshControls(automatic===true&&document.activeElement===$('length')?'length':'');
     const res=generateText(current,opts);
     if(countChars(res.text)!==opts.length)throw Error('生成字数不符，请检查配置。');
-    const name=$('source').dataset.kind==='custom'?(dirty?'自定义':sourceName):BANKS[bank].name;
-    addRecord({...res,name,bankKey:$('source').dataset.kind,opts:{...opts}});
+    const name=bankName(activeKind);
+    addRecord({...res,name,bankKey:activeKind,hasFixed:!!current.fixed.length,opts:{...opts}});
     $('toast').hidden=true;
     if(automatic===true)return true;
     $('cat').classList.remove('laugh');void $('cat').offsetWidth;$('cat').classList.add('laugh');
@@ -559,7 +593,7 @@ async function copyText(){
 }
 function showInfo(stats){
   $('manual').hidden=stats;$('statsBody').hidden=!stats;
-  $('infoTitle').textContent=stats?'本次统计':'使用说明';
+  $('infoTitle').textContent=stats?$('stats').querySelector('span').textContent:'使用说明';
   if(stats){
     const area=$('statsBody'),r=displayed,s=r.stats;area.replaceChildren();
     const add=(left,right)=>{
@@ -568,7 +602,7 @@ function showInfo(stats){
     };
     add('配置',r.name);add('正文长度',countChars(r.text)+' 字');
     for(const k of ['main','sub','rules','combos','fixed','sentences','raw','punct']){
-      if(k==='fixed'&&!r.stats.fixed&&!r.opts.fixed&&!current?.fixed.length)continue;
+      if(k==='fixed'&&!r.stats.fixed&&!r.opts.fixed&&!r.hasFixed)continue;
       const n=k==='raw'?'单字直出':k==='punct'?'独立标点':k==='fixed'?'固定词':labels[k];
       add(n+'（设定 '+r.opts[k]+'%）',s[k]+' 次');
     }
@@ -601,6 +635,7 @@ function setupEditions(){
       e.button.setAttribute('aria-current',String(e===selected));
     }
     document.body.dataset.edition=entry.id;
+    syncCat(activeKind);
     $('editionName').textContent=entry.name;
     $('manualEdition').textContent=entry.name;
     toggle.setAttribute('aria-label','切换版本与查看署名，当前为'+entry.name+' v1.2');
@@ -644,13 +679,14 @@ function start(){
     const toggle=$('tune');
     toggle.setAttribute('aria-expanded',String(toggle.getAttribute('aria-expanded')!=='true'));
   };
-  ini.value=BANKS[bank].ini;generate(true);
-  $('lineMode').onchange=e=>{session.readingMode=e.target.value;renderReading()};
+  initBuiltinText();showKind(bank);
+  ini.value=builtinText[bank];generate(true);
+  $('lineMode').onchange=e=>{displayedSession.readingMode=e.target.value;renderReading()};
   if(typeof ResizeObserver!=='undefined'){
     let width=readingWidth();
     const observer=new ResizeObserver(()=>{
       const w=readingWidth();
-      if(w!==width){width=w;if(session.readingMode==='auto'&&displayed?.cuts)renderReading(true)}
+      if(w!==width){width=w;if(displayedSession?.readingMode==='auto'&&displayed?.cuts)renderReading(true)}
     });
     observer.observe(out);
   }
@@ -662,10 +698,9 @@ function start(){
   $('saveTxt').onclick=()=>saveText(out.textContent,'绷不住了生成器_'+safeName(displayed.name)+'_'+displayed.opts.length+'字.txt');
   $('exportIni').onclick=()=>{
     if(!updateConfig())return;
-    let name=$('source').dataset.kind==='custom'?(dirty?'自定义字库':sourceName):BANKS[bank].name;
+    const name=activeKind==='custom'?(['手动编辑','剪贴板'].includes(sourceName)?'自定':sourceName):bankName(activeKind);
     const content=withRates(upgradeINI(ini.value),opts);
     saveText(content.replace(/\r\n?|\n/g,'\r\n').replace(/(?:\r\n)+$/,'')+'\r\n',safeName(name)+'.ini');
-    dirty=false;
     notice('已导出 INI，当前概率已写入文件。');
   };
   document.addEventListener('keydown',e=>{
@@ -683,8 +718,8 @@ async function boot() {
     baseline = {...BANKS[bank].rates};
     opts = {length: defaultLength, ...baseline};
     start();
-    // 后台预取第二套主题的图形，首次切换时无需等待图片请求。
-    for(const src of [pinkCat.src, './assets/images/header-motion.svg']){
+    // 紫猫由版本菜单复用，预取粉猫和其他两套页眉。
+    for(const src of [catArt.motion.src, './assets/images/header-motion.svg', './assets/images/header-custom.svg']){
       const image = new Image();
       image.fetchPriority = 'low';
       image.src = src;

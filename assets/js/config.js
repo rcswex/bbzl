@@ -49,7 +49,6 @@ async function loadBanks() {
   for (const [id, bank] of Object.entries(BANKS)) {
     const ini = files[id].replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').trim();
     BUILTIN[id] = bank.ini = ini;
-    bank.body = bankBody(ini);
     const row = ini.split('\n').find(line => rateHeader.test(line));
     const fallback = id === 'thunder' ? {...legacyRates, main: 95} : legacyRates;
     try {
@@ -127,9 +126,6 @@ function withRates(text,rates){
   const line=rateLine(rates,!!rates.fixed||!!parseINI(text).fixed.length);
   if(i<0)rows.push(line);else rows[i]=line;
   return rows.join('\n');
-}
-function bankBody(text){
-  return text.split(/\r\n?|\n/).filter(l=>!rateHeader.test(l)).join('\n').trim();
 }
 
 function unescapeValue(s){

@@ -1,0 +1,15 @@
+<svg width="230" height="82" viewBox="0 0 230 82" xmlns="http://www.w3.org/2000/svg">
+  <g stroke="#1c1a2d" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+    <g class="zapTool">
+      <path transform="translate(131 30) rotate(45)" d="M-7 -14 A16 16 0 0 0 -6 15 L-8 48 A8 8 0 0 0 8 48 L6 15 A16 16 0 0 0 7 -14 V0 L0 5 L-7 0 Z" fill="#1c1a2d"/>
+      <g transform="translate(129 27) rotate(45)">
+        <path d="M-7 -14 A16 16 0 0 0 -6 15 L-8 48 A8 8 0 0 0 8 48 L6 15 A16 16 0 0 0 7 -14 V0 L0 5 L-7 0 Z" fill="#fffef9"/>
+        <circle cx="0" cy="48" r="3.2" fill="#c0aeff"/>
+        <path d="M0 21V36" stroke="#52dfc4" stroke-width="4"/>
+      </g>
+      <path d="m83 34 9 5m2-17 6 10m40 23 8 8m-17-2 4 11" fill="none"/>
+    </g>
+    <path d="M54 21q2 13 14 14-12 2-14 14-2-12-14-14 12-1 14-14Z" fill="#ffe373"/>
+    <path d="M178 34q1 14 15 16-14 2-15 16-3-14-16-16 13-2 16-16Z" fill="#55e4ce"/>
+  </g>
+</svg>
