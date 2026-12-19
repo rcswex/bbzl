@@ -49,6 +49,8 @@
 
 [GitHub 官方说明 · 配置发布源](https://docs.github.com/zh/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
 
+本次 v1.2 兼容性修复保留原字库和默认概率。覆盖发布时，请一起更新 `index.html` 和 `assets/js/` 中的三个脚本。页面使用脚本内容摘要作为缓存标识，让旧浏览器重新获取修复后的文件。
+
 ## 在本机预览
 
 - **离线使用**　解压完整目录，双击 `index.html`。此时读取 `banks/offline.js` 内的字库副本。

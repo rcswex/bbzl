@@ -52,7 +52,7 @@ async function loadBanks() {
     const row = ini.split('\n').find(line => rateHeader.test(line));
     const fallback = id === 'thunder' ? {...legacyRates, main: 95} : legacyRates;
     try {
-      bank.rates = parseRates(row?.replace(rateHeader, ''), fallback);
+      bank.rates = parseRates(row && row.replace(rateHeader, ''), fallback);
     } catch (error) {
       throw new Error(bank.name + '字库' + error.message);
     }
@@ -80,7 +80,7 @@ const ratesFrom=o=>Object.fromEntries(rateKeys.map(k=>[k,o[k]]));
 const ratesDiffer=(a,b)=>rateKeys.some(k=>a[k]!==b[k]);
 // 旧文件把固定词计入组合，按两类候选数分摊原组合额度，合计保持不变。
 function splitOldCombos(rates,data){
-  if(data?.fixed.length){
+  if(data&&data.fixed.length){
     const share = data.fixed.length / (data.fixed.length + data.combos.length);
     rates.fixed = Math.round(rates.combos*share);
     rates.combos -= rates.fixed;
@@ -99,9 +99,9 @@ function parseRates(line,fallback=legacyRates,data=null){
     const m=/^([^=]+)=(\d{1,3})%?$/u.exec(term);
     if(!m)throw Error('【概率】请使用“项目=百分比”，填写 0 到 100 的整数。');
     const name=m[1],n=Number(m[2]);
-    if(!Object.hasOwn(rateIds,name))throw Error('【概率】没有“'+name.slice(0,18)+'”这一项。');
+    if(!Object.prototype.hasOwnProperty.call(rateIds,name))throw Error('【概率】没有“'+name.slice(0,18)+'”这一项。');
     const key=rateIds[name];
-    if(Object.hasOwn(explicit,key))throw Error('【概率】“'+rateNames[key]+'”重复了，请只填写一次。');
+    if(Object.prototype.hasOwnProperty.call(explicit,key))throw Error('【概率】“'+rateNames[key]+'”重复了，请只填写一次。');
     if(n>100)throw Error('【概率】“'+rateNames[key]+'”应在 0% 到 100% 之间。');
     explicit[key]=n;
   }
@@ -142,7 +142,7 @@ function selectLiteralForms(rows){
     const h=/^(【([^】]+)】|\[([^\]]+)\])\s*(.*)$/u.exec(line);
     if(h){
       const name=(h[2]||h[3]).trim();
-      block=Object.hasOwn(sections,name)?sections[name]:null;
+      block=Object.prototype.hasOwnProperty.call(sections,name)?sections[name]:null;
     }
     if(block){
       const body=h?h[4]:line;
@@ -207,7 +207,7 @@ function upgradeINI(src){
   if(legacyM&&!hasFixed){
     for(const key of ['标点','成句']){
       const i=find(key);
-      if(i>=0)rows[i]=rows[i].replaceAll('\\s|\\s','\\s').replaceAll('\\s｜\\s','\\s').replace(/[|｜]/gu,'').replace(/ {2,}/g,' ');
+      if(i>=0)rows[i]=rows[i].split('\\s|\\s').join('\\s').split('\\s｜\\s').join('\\s').replace(/[|｜]/gu,'').replace(/ {2,}/g,' ');
     }
   }
   selectLiteralForms(rows);
@@ -226,9 +226,9 @@ function parseINI(src){
     let h=l.match(/^(?:【([^】]+)】|\[([^\]]+)\])\s*(.*)$/u);
     if(h){
       let name=(h[1]||h[2]).trim();
-      if(!Object.hasOwn(byName,name))throw Error('第 '+(i+1)+' 行的栏目无法识别，请检查栏目名。');
+      if(!Object.prototype.hasOwnProperty.call(byName,name))throw Error('第 '+(i+1)+' 行的栏目无法识别，请检查栏目名。');
       section=byName[name];
-      if(Object.hasOwn(found,section))throw Error('【'+name+'】出现了两次，请合并到同一行。');
+      if(Object.prototype.hasOwnProperty.call(found,section))throw Error('【'+name+'】出现了两次，请合并到同一行。');
       found[section]=[h[3]];
     }else if(section==='rates')throw Error('【概率】请把各项写在同一行，项目之间用空格隔开。');
     else if(section)found[section].push(l);
@@ -256,6 +256,6 @@ function parseINI(src){
   if(!['main','sub',...kinds].some(k=>data[k].length))throw Error('请填写至少一个字库或可用条目。');
   data.thunder=data.main.join('')===BUILTIN.thunder.split('\n')[0].slice(4);
   const fallback=data.thunder ? {...legacyRates,main:BANKS.thunder.rates.main} : legacyRates;
-  data.rates=parseRates(found.rates?.[0],fallback,data);
+  data.rates=parseRates(found.rates&&found.rates[0],fallback,data);
   return data;
 }

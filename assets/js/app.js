@@ -78,7 +78,7 @@ function setLength(v,editing=false,explicit=false){
     if(!changed)return;
     stopLengthTimer();
     lengthTimer=setTimeout(()=>generate(true),260);
-  }else if(changed || (explicit && (lengthTimer!==null || displayed?.opts.length!==value))){
+  }else if(changed || (explicit && (lengthTimer!==null || !displayed||displayed.opts.length!==value))){
     generate(true);
   }
 }
@@ -265,7 +265,7 @@ function beginCustom(name){
 function updateConfig(mode='sync',parsed=null){
   clearTimeout(timer);timer=null;
   const summary=$('summary');
-  summary.className='';summary.replaceChildren();
+  summary.className='';summary.textContent='';
   try{
     current=parsed||parseINI(ini.value);
     summary.innerHTML=icon('check');
@@ -317,7 +317,7 @@ function cancelPending(){
   $('toast').hidden=true;
 }
 function setBank(key){
-  if(!Object.hasOwn(BANKS,key))return;
+  if(!Object.prototype.hasOwnProperty.call(BANKS,key))return;
   if(activeKind===key){uploadID++;return}
   const editing=timer!=null;
   cancelPending();
@@ -327,7 +327,7 @@ function setBank(key){
       session,x:ini.scrollLeft,y:ini.scrollTop};
   }else saveEditorPosition();
   const preset=BANKS[key];
-  preset.parsed??=parseINI(builtinText[key]);
+  if(!preset.parsed)preset.parsed=parseINI(builtinText[key]);
   ini.value=builtinText[key];
   sourceName=preset.name;
   showKind(key);
@@ -399,7 +399,7 @@ function configure(){
   ini.addEventListener('input',e=>{
     uploadID++;
     const paste=e.inputType==='insertFromPaste';
-    const full=paste&&(replacing??(e.data!=null&&e.data.replace(/\r\n?/g,'\n')===ini.value));
+    const full=paste&&(replacing!=null?replacing:(e.data!=null&&e.data.replace(/\r\n?/g,'\n')===ini.value));
     replacing=null;
     beginCustom(full?'剪贴板':'手动编辑');
     if(full){
@@ -595,7 +595,7 @@ function showInfo(stats){
   $('manual').hidden=stats;$('statsBody').hidden=!stats;
   $('infoTitle').textContent=stats?$('stats').querySelector('span').textContent:'使用说明';
   if(stats){
-    const area=$('statsBody'),r=displayed,s=r.stats;area.replaceChildren();
+    const area=$('statsBody'),r=displayed,s=r.stats;area.textContent='';
     const add=(left,right)=>{
       const row=document.createElement('div'),name=document.createElement('span'),value=document.createElement('b');
       row.className='row';name.textContent=left;value.textContent=right;row.append(name,value);area.append(row);
@@ -686,7 +686,7 @@ function start(){
     let width=readingWidth();
     const observer=new ResizeObserver(()=>{
       const w=readingWidth();
-      if(w!==width){width=w;if(displayedSession?.readingMode==='auto'&&displayed?.cuts)renderReading(true)}
+      if(w!==width){width=w;if(displayedSession&&displayedSession.readingMode==='auto'&&displayed&&displayed.cuts)renderReading(true)}
     });
     observer.observe(out);
   }
@@ -723,7 +723,7 @@ async function boot() {
       const image = new Image();
       image.fetchPriority = 'low';
       image.src = src;
-      image.decode().catch(()=>{});
+      if(typeof image.decode==='function')image.decode().catch(()=>{});
     }
     document.querySelector('header').inert = false;
     document.querySelector('main').inert = false;

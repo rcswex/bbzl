@@ -1,7 +1,7 @@
 'use strict';
 
 // 文字生成与固定词校验。输入为解析后的字库和概率选项。
-function countChars(s){return s.match(/[\p{L}\p{N}]/gu)?.length||0}
+function countChars(s){return (s.match(/[\p{L}\p{N}]/gu)||[]).length}
 
 // 分行只改阅读格式。把片段之间的分隔标点留在上一行，完整保留每个固定词和模板。
 function lineCuts(parts, text, spans=[]) {
@@ -13,8 +13,8 @@ function lineCuts(parts, text, spans=[]) {
       // 词首符号跟着词走，独立标点留在上一行。
       while(pos<spans.length && spans[pos+1]<=cursor)pos+=2;
       const start=pos<spans.length && spans[pos]<cursor+piece.length
-        ? spans[pos] : cursor+(piece.match(/^[^\p{L}\p{N}]+/u)?.[0].length||0);
-      if(start>offsets.at(-1)&&start<text.length)offsets.push(start);
+        ? spans[pos] : cursor+(piece.match(/^[^\p{L}\p{N}]+/u)||[''])[0].length;
+      if(start>offsets[offsets.length-1]&&start<text.length)offsets.push(start);
     }
     cursor+=piece.length;
   }
@@ -57,7 +57,7 @@ function exclusionIndex(config) {
   }
   function advance(state,ch){
     while(state&&!trie[state].next.has(ch))state=trie[state].fail;
-    return trie[state].next.get(ch)??0;
+    return trie[state].next.get(ch)||0;
   }
   const queue=Array.from(trie[0].next.values());
   for(let i=0;i<queue.length;i++){
@@ -137,7 +137,7 @@ function generateText(config, opts, rng = Math.random) {
   const limits=exclusionIndex(config);
   const pool=k=>opts[k]?(config[k]||[]).filter(ch=>!limits.single.has(ch)):[];
   const main=pool('main'),sub=pool('sub');
-  const first=main[0]??sub[0];
+  const first=main[0]||sub[0];
   const only=first&&main.every(c=>c===first)&&sub.every(c=>c===first)?first:null;
   function canUse(kind,t){
     const hasSlot=!isLiteral(kind)&&/[A-Z]/.test(t);
@@ -227,7 +227,7 @@ function generateText(config, opts, rng = Math.random) {
   while(left || tail){
     const candidates=left?groups.filter(available):afterTrim;
     let roll=rng()*candidates.reduce((sum,g)=>sum+g.weight,0);
-    const group=candidates.find(g=>(roll-=g.weight)<0)||candidates.at(-1);
+    const group=candidates.find(g=>(roll-=g.weight)<0)||candidates[candidates.length-1];
     const template=left?chooseItem(group):pick(group.items);
     const values=Object.create(null);
     let mainDraws=0,subDraws=0;
@@ -236,7 +236,7 @@ function generateText(config, opts, rng = Math.random) {
       if(fromMain)mainDraws++;else subDraws++;
       return pick(fromMain?main:sub);
     }
-    const text=isLiteral(group.kind)?template:template.replace(/[A-Z]/g,k=>values[k]??=draw());
+    const text=isLiteral(group.kind)?template:template.replace(/[A-Z]/g,k=>values[k]===undefined?(values[k]=draw()):values[k]);
     const mark=canSeparate&&opts.punct&&punctuation.length&&/^[\p{L}\p{N}]/u.test(text)&&rng()*100<opts.punct?pick(punctuation):'';
     const joined=mark+text;
     const next=limits.scan(state,joined);
@@ -248,7 +248,7 @@ function generateText(config, opts, rng = Math.random) {
       if(!history.length||++rewinds>96)fail(impossible);
       const h=history.pop();
       units-=parts.pop().length;
-      if(spans.length && spans.at(-1)>units)spans.length-=2;
+      if(spans.length && spans[spans.length-1]>units)spans.length-=2;
       state=h.state;canSeparate=h.canSeparate;left=h.left;
       stats.main-=h.main;stats.sub-=h.sub;stats[h.kind]--;stats.punct-=h.mark;
       attempts=0;
