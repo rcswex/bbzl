@@ -285,6 +285,7 @@ function updateConfig(mode='sync',parsed=null){
   }
   if(activeKind==='custom')$('source').title='自定 · '+sourceName;
   $('fixedRow').hidden=!current.fixed.length;
+  $('mixRows').classList.toggle('no-fixed',!current.fixed.length);
   $('fixedRange').disabled=$('fixedNum').disabled=!current.fixed.length;
   loadRates(mode,activeKind);
   syncResultControls();numbers();return current;

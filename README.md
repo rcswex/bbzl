@@ -1,7 +1,7 @@
 <p align="center">
-  <img src="./assets/images/cat-thunder.png" width="96" alt="雷霆笑猫">
-  <img src="./assets/images/cat-motion.png" width="96" alt="娇躁跳舞猫">
-  <img src="./assets/images/cat-custom.png" width="96" alt="戴墨镜、举扳手的自定紫猫">
+  <img src="./assets/images/cat-thunder.svg" width="96" alt="雷霆笑猫">
+  <img src="./assets/images/cat-motion.svg" width="96" alt="娇躁跳舞猫">
+  <img src="./assets/images/cat-custom.svg" width="96" alt="戴墨镜、举扳手的自定紫猫">
 </p>
 
 # 绷不住了生成器
@@ -49,7 +49,7 @@
 
 [GitHub 官方说明 · 配置发布源](https://docs.github.com/zh/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
 
-本次 v1.2 兼容性修复保留原字库和默认概率。覆盖发布时，请一起更新 `index.html` 和 `assets/js/` 中的三个脚本。页面使用脚本内容摘要作为缓存标识，让旧浏览器重新获取修复后的文件。
+本次 v1.2 更新改用三只矢量猫，沿用原来的字体、字库和默认概率。样式表与脚本链接带有文件内容摘要，方便浏览器获取新版本。覆盖发布时，请将压缩包内的全部文件和目录放在发布根目录，保留隐藏文件 `.nojekyll`。原先 `assets/images/` 中的三个同名 PNG 文件已无引用，可按需删除。
 
 ## 在本机预览
 
@@ -60,9 +60,9 @@
 
 | 路径 | 内容 |
 | --- | --- |
-| `assets/images/cat-thunder.png` | 雷霆笑猫，透明 PNG，1254 × 1254 |
-| `assets/images/cat-motion.png` | 娇躁跳舞猫，透明 PNG，1254 × 1254 |
-| `assets/images/cat-custom.png` | 自定与专业版共用的紫猫，透明 PNG，1254 × 1254 |
+| `assets/images/cat-thunder.svg` | 雷霆笑猫，透明底 SVG，正方形画布 |
+| `assets/images/cat-motion.svg` | 娇躁跳舞猫，透明底 SVG，正方形画布 |
+| `assets/images/cat-custom.svg` | 自定与专业版共用的紫猫，透明底 SVG，正方形画布 |
 | `assets/images/header-thunder.svg` | 雷霆页眉的闪电与星芒 |
 | `assets/images/header-motion.svg` | 娇躁页眉的波形与星芒 |
 | `assets/images/header-custom.svg` | 自定与专业版页眉的扳手与星芒 |
@@ -72,7 +72,7 @@
 | `assets/js/config.js` | 字库加载、INI 解析与概率校验 |
 | `assets/js/app.js` | 控件、历史记录、导入导出与主题切换 |
 
-在工程包中，用同名文件替换图片即可生效。替换紫猫会同时更新「自定」页头和「专业版」菜单图标。单文件 HTML 已内嵌三张猫图和页眉图形，可直接离线使用。猫图适合使用正方形透明底图片，替换 SVG 时保留原图的 `viewBox`，并注意文件名的大小写。
+三只猫均使用独立 SVG 文件。雷霆笑猫也用作网站图标。自定页头和专业版菜单共用同一只紫猫。替换图片时请保留大小写和 `viewBox`。若同时维护单文件 HTML，需另行同步其中的内嵌图形。
 
 ## 修改字库
 
