@@ -10,9 +10,13 @@
 <meta name="author" content="陈文戈">
 <link rel="icon" type="image/svg+xml" href="./assets/images/cat-thunder.svg">
 <link rel="stylesheet" href="./assets/css/style.css?rev=2241487067">
-<script defer src="./assets/js/engine.js?rev=fd3827236a"></script>
-<script defer src="./assets/js/config.js?rev=3c25338f6e"></script>
-<script defer src="./assets/js/app.js?rev=d17262545d"></script>
+<script defer src="./assets/js/engine.js?rev=04fc3c4a03"></script>
+<script defer src="./assets/js/config.js?rev=475c7e30fa"></script>
+
+<link rel="stylesheet" href="./assets/css/pro.css?rev=4559ddb939">
+<script defer src="./banks/pro/offline.js?rev=0a1457a02f"></script>
+<script defer src="./assets/js/pro.js?rev=96f1128d2d"></script>
+<script defer src="./assets/js/app.js?rev=edaac9589b"></script>
 </head>
 <body aria-busy="true">
 <noscript>请启用 JavaScript，再打开绷不住了生成器。</noscript>
@@ -30,20 +34,33 @@
         <div class="editionHead"><strong>切换版本</strong><time datetime="2026-12-17">2026-12-17</time></div>
         <button type="button" class="editionOption" id="liteEdition" aria-current="true" aria-controls="liteWorkspace">
           <span class="editionIcon"><img class="ic" src="./assets/icons/thunder.svg" alt="" aria-hidden="true"></span>
-          <span class="editionText"><strong>雷霆版</strong><small>轻便网页版</small></span>
+          <span class="editionText"><strong>雷霆版</strong><small>v1.2 · 轻便网页版</small></span>
           <span class="editionCheck" aria-hidden="true"><img class="ic" src="./assets/icons/check.svg" alt="" aria-hidden="true"></span>
         </button>
-        <button type="button" class="editionOption" id="proEdition" disabled>
+        <button type="button" class="editionOption" id="proEdition" aria-controls="proWorkspace">
           <span class="editionIcon"><img id="proMascot" alt="" width="31" height="31" draggable="false" fetchpriority="low"></span>
-          <span class="editionText"><strong>专业版</strong><small>更多字库、精细调节与多种输出</small></span>
-          <span class="editionSoon">筹备中</span>
+          <span class="editionText"><strong>超级版 <b class="edProBadge">v1.3</b></strong><small><b class="edProLine">8 大字库 · 320 种模板</b>从七言律诗到量子汇编</small></span>
+          
           <span class="editionCheck" aria-hidden="true"><img class="ic" src="./assets/icons/check.svg" alt="" aria-hidden="true"></span>
         </button>
-        <div class="credits"><span>© 2026 陈文戈</span><span class="creditBar" aria-hidden="true">|</span><span>使用 GPT-6.3 Astra 制作</span></div>
+        <div class="credits"><span>© 2026 <a href="https://rcswex.github.io/" target="_blank" rel="noopener noreferrer">陈文戈</a></span><span class="creditBar" aria-hidden="true">|</span><span>使用 GPT-6.3 Astra 制作</span></div>
       </nav>
     </div>
   </div>
-  <img class="zaps" id="decoration" src="./assets/images/header-thunder.svg" alt="" aria-hidden="true">
+  <svg class="zaps superStars" aria-hidden="true" viewBox="0 0 230 82">
+  <g stroke="#201631" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+    <path fill="#ffdf42" d="M47 14Q49 28 62 29Q49 31 47 44Q45 31 32 29Q45 28 47 14Z"/>
+    <path fill="#54ebd0" d="M185 34Q187 49 201 50Q187 52 185 66Q183 52 169 50Q183 49 185 34Z"/>
+    <g transform="translate(115 41) rotate(-24)">
+      <circle cy="3" r="27" fill="#201631"/>
+      <circle r="27" fill="#ffde55"/>
+      <path d="M-18-11Q-12-20 1-20" fill="none" stroke="white" stroke-width="5"/>
+      <path d="M-27-6C-64-5-49 12 0 12S64-5 27-6V0Q46 5 0 5T-27 0Z" fill="#53efd2"/>
+      <circle cx="43" cy="-17" r="5" fill="#fff"/>
+    </g>
+  </g>
+</svg>
+<img class="zaps" id="decoration" src="./assets/images/header-thunder.svg" alt="" aria-hidden="true">
   <div class="actions">
     <button id="helpBtn" class="btn ghost" aria-label="使用说明"><img class="ic" src="./assets/icons/help.svg" alt="" aria-hidden="true"><span class="shrink">使用说明</span></button>
     <button id="importBtn" class="btn border"><img class="ic" src="./assets/icons/upload.svg" alt="" aria-hidden="true">导入 INI</button>
@@ -123,13 +140,164 @@
     <div class="row configFooter"><div id="summary" role="status" aria-live="polite"></div><button class="btn border" id="done" hidden>完成编辑</button></div>
   </section>
 </main>
+<aside id="proInvite" hidden aria-label="试试超级版" aria-live="polite">
+  <div class="piArt" aria-hidden="true">
+    <i></i><i></i><i></i>
+    <img class="piCat" width="144" height="144" alt="" src="./assets/images/cat-launch.svg" draggable="false">
+  </div>
+  <div class="piCopy">
+    <div class="piLead"><b>8</b> 大字库<span> · </span><b>320</b> 种模板</div>
+    <div class="piLine">从七言律诗到量子汇编</div>
+    <button id="piTry" type="button">试试超级版 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19"/></svg></button>
+  </div>
+  <button id="piDismiss" type="button" aria-label="关闭超级版邀请" title="关闭"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6L18 18M6 18L18 6"/></svg></button>
+</aside>
+
+<svg width="0" height="0" class="pSymbols" aria-hidden="true"><defs><symbol id="px-poetry" viewBox="0 0 24 24"><path d="M5 3h14v18H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z M3 17h16 M8 7h7 M8 11h4 M16 17v5l-2-1-2 1v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="px-geometry" viewBox="0 0 24 24"><path d="M3 20 12 4l9 16H3z M12 4v16 M12 16h4v4 M7 20a4 4 0 0 0-2-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="px-books" viewBox="0 0 24 24"><path d="M4 4h4v16H4z M10 4h4v16h-4z M16 5l3-1 3 15-3 1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="px-book" viewBox="0 0 24 24"><path d="M12 6C9 4 5 4 2 5v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-3-1-7-1-10 1v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="px-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="px-edit" viewBox="0 0 24 24"><path d="M13 6l5 5M4 20l5-1L21 7l-5-5L4 14z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="px-list" viewBox="0 0 24 24"><path d="M4 6h1M4 12h1M4 18h1M9 6h11M9 12h11M9 18h11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="px-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="px-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="px-down" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="px-search" viewBox="0 0 24 24"><path d="M17 10A7 7 0 1 1 3 10A7 7 0 1 1 17 10M15 15l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="px-code" viewBox="0 0 24 24"><path d="M7 6l-5 6 5 6M17 6l5 6-5 6M14 3l-4 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="px-play" viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="px-trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="px-atom" viewBox="0 0 24 24"><path d="M13.4 12a1.4 1.4 0 1 1-2.8 0a1.4 1.4 0 1 1 2.8 0M22 12a10 4 0 1 1-20 0a10 4 0 1 1 20 0M17 20.66a10 4 60 1 1-10-17.32a10 4 60 1 1 10 17.32M7 20.66a10 4 120 1 1 10-17.32a10 4 120 1 1-10 17.32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="px-chip" viewBox="0 0 24 24"><path d="M5 5h14v14H5z M9 9h6v6H9z M9 2v3m6-3v3m-6 14v3m6-3v3M2 9h3m14 0h3M2 15h3m14 0h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="px-zap" viewBox="0 0 24 24"><path d="M14 2L4 14h7l-1 8L21 9h-8z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="px-wave" viewBox="0 0 24 24"><path d="M2 12h5l3-9 4 18 3-9h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="px-terminal" viewBox="0 0 24 24"><path d="M4 6l6 6-6 6m9 0h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="px-hardhat" viewBox="0 0 24 24"><path d="M3 15a9 9 0 0 1 6-9m6 0a9 9 0 0 1 6 9M9 12V4h6v8M2 15h20v4H2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="px-slider" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+     fill="none" stroke="#1c1a2d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="8" cy="7" r="2.5"/>
+  <circle cx="16" cy="17" r="2.5"/>
+  <path d="M3 7h2.5m5 0H21M3 17h10.5m5 0H21"/>
+</symbol>
+<symbol id="px-reset" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+     fill="none" stroke="#615e70" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M4 10a8.25 8.25 0 1 1 2 8M4 4v6h6"/>
+</symbol>
+<symbol id="px-mix" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+     fill="none" stroke="#1c1a2d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M3 6h1.8C11 6 12 18 18 18h3m-3.5-3.5L21 18l-3.5 3.5M3 18h1.6c2.4 0 3.5-1.4 5-3.6m4.8-5.5C15.5 7.2 16.4 6 18.5 6H21m-3.5-3.5L21 6l-3.5 3.5"/>
+</symbol>
+<symbol id="px-copy" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+     fill="none" stroke="#1c1a2d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <rect x="8" y="8" width="12.5" height="13" rx="2"/>
+  <path d="M5 16H4a1 1 0 0 1-1-1V5a2 2 0 0 1 2-2h10a1 1 0 0 1 1 1v1"/>
+</symbol>
+<symbol id="px-download" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+     fill="none" stroke="#1c1a2d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3M12 3v12m-5-5 5 5 5-5"/>
+</symbol>
+<symbol id="px-stats" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+     fill="none" stroke="#1c1a2d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 20v-8M12 20V4m7 16V8" stroke-width="2.6"/>
+</symbol>
+<symbol id="px-expand" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+     fill="none" stroke="#1c1a2d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M14 4h6v6m-6 0 6-6M10 20H4v-6m6 0-6 6"/>
+</symbol>
+<symbol id="px-help" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+     fill="none" stroke="#1c1a2d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="12" cy="12" r="9"/>
+  <path d="M9.5 9a2.55 2.55 0 0 1 5.05.3c0 1.95-2.55 2.07-2.55 4M12 16.6v.1"/>
+</symbol>
+<symbol id="px-paste" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+     fill="none" stroke="#1c1a2d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <rect x="8" y="3" width="8" height="4" rx="1.4"/>
+  <path d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M8 12h8m-8 4h5"/>
+</symbol>
+<symbol id="px-check" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+     fill="none" stroke="#615e70" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M4 12.5 9 18 20 6"/>
+</symbol>
+<symbol id="px-close" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+     fill="none" stroke="#1c1a2d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="m6 6 12 12M18 6 6 18"/>
+</symbol>
+</defs></svg><main id="proWorkspace" class="wrap" hidden>
+  <aside class="panel pSide">
+    <div class="row"><h2><svg class="ic" aria-hidden="true"><use href="#px-books"/></svg> 我的字库</h2><div class="actions"><button class="link" id="pbManage"><svg class="ic" aria-hidden="true"><use href="#px-edit"/></svg> 管理</button><button id="pbNew" class="link"><svg class="ic" aria-hidden="true"><use href="#px-plus"/></svg> 新建</button></div></div>
+    <div id="pbList" aria-label="选择字库"></div>
+    <div id="pbBankNav" hidden><button id="pbBack" aria-label="上一页字库"><svg class="ic" aria-hidden="true"><use href="#px-left"/></svg></button><button id="pbPage" title="按名字查找字库"><svg class="ic" aria-hidden="true"><use href="#px-search"/></svg> <span></span></button><button id="pbForward" aria-label="下一页字库"><svg class="ic" aria-hidden="true"><use href="#px-right"/></svg></button></div>
+    <div class="row pSep"><h2><svg class="ic" aria-hidden="true"><use href="#px-slider"/></svg> 生成设置</h2><div class="actions"><button class="link" id="pbFeature" aria-label="设置本库首选">☆ 首选</button><button class="link" id="pbReset"><svg class="ic" aria-hidden="true"><use href="#px-reset"/></svg> 重置</button></div></div>
+    <div class="pMode"><button id="pbRandom" aria-pressed="true"><svg class="ic" aria-hidden="true"><use href="#px-mix"/></svg> 随机生成</button><button id="pbOrder" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#px-list"/></svg> 模板生成</button></div>
+    <div id="prOptions">
+      <div class="row pQty"><label class="label" id="pbLengthLabel" for="pbLength">生成字数</label><div class="stepper"><button id="pbDec" aria-label="减少字数">−</button><input id="pbLength" min="1" max="50000" type="number" inputmode="numeric" value="100"><button id="pbInc" aria-label="增加字数">+</button></div></div>
+      <div class="quick" id="pbQuick"><button>50</button><button>100</button><button>200</button><button>500</button></div>
+      <div class="row pRateHead"><button id="pbRateToggle" aria-expanded="true" aria-controls="pbRates">概率设置 <svg class="ic" aria-hidden="true"><use href="#px-down"/></svg></button></div>
+      <div id="pbRates">
+        <div class="row pBankLabel"><label for="pbMain"><i class="pDot"></i>主库 <b id="pbMainVal"></b></label><label for="pbMain"><i class="pDot pink"></i>副库 <b id="pbSubVal"></b></label></div>
+        <input type="range" id="pbMain" aria-label="主库比例" min="0" max="100">
+        <div id="pbMix"></div>
+        <div class="row pRaw"><span>单字直出 <b id="pbRaw"></b></span><button class="link" id="pbWordShare" hidden></button><button class="link" id="pbDetails">详细设置 <svg class="ic" aria-hidden="true"><use href="#px-right"/></svg></button></div>
+      </div>
+    </div>
+    <div id="poOptions" hidden>
+      <select id="poWhich" hidden aria-label="选择模板"></select>
+      <div class="pSearchBar">
+        <label class="pFind" id="poFind"><svg class="ic" aria-hidden="true"><use href="#px-search"/></svg><input id="poQuery" type="search" placeholder="搜模板或正文" aria-label="查找本库模板"></label>
+        <button class="link" id="poOverview" title="查看全部模板与示例"><svg class="ic" aria-hidden="true"><use href="#px-expand"/></svg> 总览</button>
+        <button id="poEdit" class="link" title="编辑模板"><svg class="ic" aria-hidden="true"><use href="#px-edit"/></svg> 编辑</button>
+        <button class="link" id="poNew" aria-label="新建模板" title="新建模板"><svg class="ic" aria-hidden="true"><use href="#px-plus"/></svg></button>
+      </div>
+      <div id="poCats" class="pCategories" role="group" aria-label="模板分类"></div>
+      <div id="poWell">
+        <div id="poList" aria-label="模板列表"></div>
+        <div id="poEmpty" hidden><span>没有匹配的模板</span><button class="link" id="poClear">清除筛选</button></div>
+      </div>
+      <button id="pPoemIndex" hidden><svg class="ic" aria-hidden="true"><use href="#px-books"/></svg> 诗云索引 <span></span><svg class="ic" aria-hidden="true"><use href="#px-right"/></svg></button><div id="poFacts"></div><div id="poSample"></div>
+    </div>
+    <div class="pRun"><button id="pbRun" class="primary"><svg class="ic" aria-hidden="true"><use href="#px-mix"/></svg> <span>生成文本</span></button></div>
+  </aside>
+  <section class="panel result" id="pCard" aria-label="超级版生成结果">
+    <div class="halftone" aria-hidden="true"></div>
+    <div class="row"><div class="title"><h2 id="pbResultTitle">生成结果</h2><span class="pill" id="pbCount"></span></div>
+      <div class="actions"><button id="pbCopy" class="btn sm border"><svg class="ic" aria-hidden="true"><use href="#px-copy"/></svg> 复制</button><button id="pbTxt" class="btn sm border" aria-label="下载 TXT"><svg class="ic" aria-hidden="true"><use href="#px-download"/></svg> 下载<span class="shrink"> TXT</span></button></div>
+    </div>
+    <div id="pbText" tabindex="0" role="region" aria-label="超级版正文" aria-live="polite"></div>
+    <div class="row history">
+      <div class="actions"><span class="histlabel" id="pbTag"></span><button id="poBack" hidden class="link"><svg class="ic" aria-hidden="true"><use href="#px-left"/></svg> 返回结果</button><button id="pbPrev" class="square" aria-label="上一条结果"><svg class="ic" aria-hidden="true"><use href="#px-left"/></svg></button><span id="pbPos"></span><button id="pbNext" class="square" aria-label="下一条结果"><svg class="ic" aria-hidden="true"><use href="#px-right"/></svg></button><button class="link" id="pbStats"><svg class="ic" aria-hidden="true"><use href="#px-stats"/></svg> <span>本次统计</span></button></div>
+      <button type="button" id="pdOpen" hidden aria-haspopup="dialog" aria-controls="pDiagram"><svg class="ic" aria-hidden="true"><use href="#px-geometry"/></svg> 看图</button><button type="button" id="pqOpen" hidden aria-haspopup="dialog" aria-controls="pCircuit"><svg class="ic" aria-hidden="true"><use href="#px-atom"/></svg> 线路图</button><span id="pbForced" hidden><svg class="ic" aria-hidden="true"><use href="#px-list"/></svg> 强制逐行</span><select id="pbLines" aria-label="正文分行"><option value="auto">智能分行</option><option value="sentence">每句一行</option><option value="raw">保留原文</option></select>
+    </div>
+  </section>
+  <section class="panel pDesk" id="pDesk" aria-label="词库与模板管理">
+    <div class="row pBar"><div id="pbTabs"><button id="ptWords" aria-pressed="true"><svg class="ic" aria-hidden="true"><use href="#px-book"/></svg> 词库 <b id="pwCount"></b></button><button id="ptOrder" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#px-list"/></svg> 模板 <b id="poCount"></b></button><button id="ptINI" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#px-code"/></svg> INI<span class="pWide"> 配置</span></button></div>
+      <div class="actions"><button id="pbExport" class="link" title="导出含词库、模板和当前概率的 INI"><svg class="ic" aria-hidden="true"><use href="#px-download"/></svg> <span>导出<span class="pWide"> INI</span></span></button><button id="pbFull" class="square" aria-label="展开编辑" title="展开编辑"><svg class="ic" aria-hidden="true"><use href="#px-expand"/></svg></button></div>
+    </div>
+    <div id="pvWords">
+      <div class="pTools">
+        <label class="pFind"><svg class="ic" aria-hidden="true"><use href="#px-search"/></svg><input id="pwSearch" type="search" placeholder="查词或词号" aria-label="查词、词号或词类"></label>
+        <div id="pwFilters" aria-label="按字数筛选"></div>
+        <button class="btn border sm" id="pwNew"><svg class="ic" aria-hidden="true"><use href="#px-plus"/></svg> 添加词条</button>
+      </div>
+      <div id="pwGrid"></div>
+      <div class="row pPager"><div class="pWordFoot"><button id="pwTypes"><svg class="ic" aria-hidden="true"><use href="#px-code"/></svg> 词类与规则</button><span id="pwNote"></span></div><div id="pwPages"></div></div>
+    </div>
+    <div id="pvOrder" hidden>
+      <div class="row pSeqHead"><select id="poSelect" aria-label="选择模板"></select><button class="link" id="poRename"><svg class="ic" aria-hidden="true"><use href="#px-edit"/></svg> 名称与分类</button><button class="link" id="poDelete" aria-label="删除模板"><svg class="ic" aria-hidden="true"><use href="#px-trash"/></svg></button><button class="btn border sm" id="poAdd"><svg class="ic" aria-hidden="true"><use href="#px-plus"/></svg> 新模板</button></div>
+      <textarea id="poBody" rows="2" spellcheck="false" aria-label="模板表达式" placeholder="输入词号和标点，用空格分隔"></textarea>
+      <div class="row poMarks"><button class="link" id="poInsert"><svg class="ic" aria-hidden="true"><use href="#px-book"/></svg> 选词</button><div id="poPunct"></div><button class="link" id="poSyntax"><svg class="ic" aria-hidden="true"><use href="#px-help"/></svg> 写法</button></div>
+      <div id="poRead" aria-live="polite"></div>
+      <div class="row pFoot"><span id="poState"></span><div class="actions"><button class="link" id="poUndo">还原</button><button class="btn border sm" id="poSave">保存模板</button><button class="btn border sm pPurple" id="poPlay"><svg class="ic" aria-hidden="true"><use href="#px-play"/></svg> 生成</button></div></div>
+    </div>
+    <div id="pvINI" hidden>
+      <textarea id="pbIni" wrap="off" spellcheck="false" autocomplete="off" aria-label="超级版 INI 配置" placeholder="粘贴雷霆版或超级版 INI"></textarea>
+      <div class="row pFoot"><span id="piNote"></span><div class="actions"><button class="link" id="piPaste"><svg class="ic" aria-hidden="true"><use href="#px-paste"/></svg> 粘贴</button><button class="link" id="piUndo">还原</button><button id="piSave" class="btn border sm pPurple"><svg class="ic" aria-hidden="true"><use href="#px-check"/></svg> 应用配置</button></div></div>
+    </div>
+  </section>
+</main>
+<dialog id="pGallery" aria-labelledby="pgTitle">
+  <div class="row pgHead"><div class="title"><h2 id="pgTitle">模板总览</h2><span id="pgTotal" class="pill"></span></div><button class="square" id="pgClose" aria-label="关闭总览"><svg class="ic" aria-hidden="true"><use href="#px-close"/></svg></button></div>
+  <label class="pFind"><svg class="ic" aria-hidden="true"><use href="#px-search"/></svg><input id="pgQuery" type="search" aria-label="搜索总览" placeholder="查找模板、分类或正文"></label>
+  <div id="pgCats" class="pCategories" role="group" aria-label="总览分类"></div>
+  <div id="pgTiles" aria-label="模板示例"></div>
+  <div id="pgNoMatch" hidden>没有匹配的模板<button class="link" id="pgClear">清除筛选</button></div>
+  <div class="row pgFoot"><span id="pgPicked"></span><button class="link" id="pgLocate">定位当前模板 <svg class="ic" aria-hidden="true"><use href="#px-right"/></svg></button></div>
+</dialog>
+<dialog id="pMax" aria-label="展开编辑"></dialog>
+<dialog id="pModal" aria-labelledby="pmTitle">
+  <div class="row"><h2 id="pmTitle"></h2><button id="pmClose" class="square" aria-label="关闭"><svg class="ic" aria-hidden="true"><use href="#px-close"/></svg></button></div>
+  <div id="pmContent"></div><div role="alert" id="pmError" hidden></div>
+  <div id="pmFoot"></div>
+</dialog>
+<dialog id="pDiagram" aria-labelledby="pdTitle"></dialog>
+<dialog id="pCircuit" aria-labelledby="pqTitle"></dialog>
+
 <dialog id="editorDialog" aria-label="展开编辑 INI"></dialog>
 <dialog id="info" aria-labelledby="infoTitle">
   <div class="row"><h2 id="infoTitle">使用说明</h2><button class="square" id="infoClose" aria-label="关闭"><img class="ic" src="./assets/icons/close.svg" alt="" aria-hidden="true"></button></div>
   <div id="manual">
     <div class="aboutEdition">
       <div class="row"><h3>绷不住了生成器 · <span id="manualEdition">雷霆版</span></h3><time datetime="2026-12-17">v1.2 · 2026-12-17</time></div>
-      <div class="credits"><span>© 2026 陈文戈</span><span class="creditBar" aria-hidden="true">|</span><span>使用 GPT-6.3 Astra 制作</span></div>
+      <div class="credits"><span>© 2026 <a href="https://rcswex.github.io/" target="_blank" rel="noopener noreferrer">陈文戈</a></span><span class="creditBar" aria-hidden="true">|</span><span>使用 GPT-6.3 Astra 制作</span></div>
     </div>
     <p>「雷霆」收录了 114 条示例中 108 个不同的完整词组，加上「老弟」「阴间」「破解」，共 111 个固定词。「娇躁」有 23 个固定词和 109 个组合，保留了「拉，柔，拉拉酷」「柔手——放」「我骚动了！」等原有节奏。打开页面时，默认用「雷霆」随机生成 100 字。「雷霆」和「娇躁」各自记住生成字数、概率和历史记录。调整字数后会自动重新生成。首次粘贴完整配置或拖入新的 .ini、.txt 文件时会自动生成。手动改写规则或调整概率后，点击「生成文本」重新生成。所有处理都在本机进行，刷新页面会恢复内置配置。需要保留修改时请先导出 INI。</p>
     <pre>【主库】雷霆阴绷猪咪

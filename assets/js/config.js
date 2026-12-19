@@ -1,4 +1,75 @@
 'use strict';
+// 两个版本共用。只处理本页数据和弹窗，不改写原生对象或原型。
+function ownKey(obj,key){
+  return typeof Object.prototype.hasOwnProperty==='function'
+    ?Object.prototype.hasOwnProperty.call(obj,key)
+    :Object.getOwnPropertyDescriptor(obj,key)!==undefined;
+}
+function bankMap(entries){
+  const result=Object.create(null);
+  for(const [key,value] of entries)result[key]=value;
+  return result;
+}
+async function readBankText(file){
+  function read(encoding){
+    return new Promise((resolve,reject)=>{
+      const r=new FileReader();
+      r.onload=()=>resolve(r.result);
+      r.onerror=()=>reject(r.error||Error('无法读取文件。'));
+      if(encoding)r.readAsText(file,encoding);else r.readAsArrayBuffer(file);
+    });
+  }
+  const bytes=new Uint8Array(await (typeof file.arrayBuffer==='function'?file.arrayBuffer():read()));
+  const enc=bytes[0]===255&&bytes[1]===254?'utf-16le':bytes[0]===254&&bytes[1]===255?'utf-16be':'utf-8';
+  if(typeof TextDecoder!=='function'){
+    const text=await read(enc);
+    return enc==='utf-8'&&text.includes('\ufffd')?read('gb18030'):text;
+  }
+  try{return new TextDecoder(enc,{fatal:true}).decode(bytes)}
+  catch{return new TextDecoder('gb18030',{fatal:true}).decode(bytes)}
+}
+
+// 在缺少原生模态对话框的浏览器中保留弹窗层次、焦点和关闭事件。
+(()=>{
+  const stack=[];
+  for(const d of document.querySelectorAll('dialog')){
+    if(typeof d.showModal==='function'&&typeof d.close==='function')continue;
+    const mask=document.createElement('div'),hasClose='onclose' in d;
+    mask.className='bbDialogLayer';
+    d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.tabIndex=-1;
+    if(!('open' in d))Object.defineProperty(d,'open',{get:()=>d.hasAttribute('open')});
+    let prior,marker;
+    const tabbable=()=>Array.from(d.querySelectorAll('button,input,textarea,select,a[href],[tabindex]'))
+      .filter(x=>!x.disabled&&x.tabIndex>=0&&x.getClientRects().length);
+    d.showModal=()=>{
+      if(d.open)return;
+      prior=document.activeElement;marker=document.createComment('');
+      d.parentNode.replaceChild(marker,d);mask.append(d);document.body.append(mask);
+      stack.push(d);document.body.classList.add('bbDialogActive');
+      d.setAttribute('open','');(tabbable()[0]||d).focus();
+    };
+    d.close=()=>{
+      if(!d.open)return;
+      d.removeAttribute('open');stack.splice(stack.indexOf(d),1);
+      marker.parentNode.replaceChild(d,marker);mask.remove();
+      if(!stack.length)document.body.classList.remove('bbDialogActive');
+      if(prior&&prior.focus)prior.focus({preventScroll:true});
+      const event=new Event('close');d.dispatchEvent(event);
+      if(!hasClose&&typeof d.onclose==='function')d.onclose(event);
+    };
+    mask.onclick=e=>{if(e.target===mask)d.close()};
+    d.addEventListener('keydown',e=>{
+      if(d!==stack[stack.length-1]||e.defaultPrevented)return;
+      if(e.key==='Escape'){e.preventDefault();d.close();return}
+      if(e.key!=='Tab')return;
+      const items=tabbable(),first=items[0]||d,last=items[items.length-1]||d;
+      if(e.target===d||e.target===(e.shiftKey?first:last)){
+        e.preventDefault();(e.shiftKey?last:first).focus();
+      }
+    });
+  }
+})();
+
 
 // 所有网址都相对于 index.html，同时适用于用户主页和项目子目录。
 const BUILTIN = {};
@@ -28,7 +99,7 @@ async function readFromSite() {
       const text = await response.text();
       return [id, text];
     }));
-    return Object.fromEntries(data);
+    return bankMap(data);
   } finally {
     clearTimeout(timer);
   }
@@ -72,11 +143,11 @@ const kinds=['rules','combos','fixed','sentences'];
 // 副库和单字余量由其余概率推算。
 const rateKeys=['main',...kinds,'punct'];
 const rateNames={main:'主库',sub:'副库',rules:'规则',combos:'组合',fixed:'固定',sentences:'成句',punct:'独立标点'};
-const rateIds=Object.fromEntries(Object.entries(rateNames).map(([key,label])=>[label,key]));
+const rateIds=bankMap(Object.entries(rateNames).map(([key,label])=>[label,key]));
 rateIds['标点']='punct';rateIds['固定词']='fixed';
 const legacyRates={main:80,rules:45,combos:30,fixed:0,sentences:20,punct:80};
 const rateHeader=/^\s*(?:【概率】|\[概率\])/u;
-const ratesFrom=o=>Object.fromEntries(rateKeys.map(k=>[k,o[k]]));
+const ratesFrom=o=>bankMap(rateKeys.map(k=>[k,o[k]]));
 const ratesDiffer=(a,b)=>rateKeys.some(k=>a[k]!==b[k]);
 // 旧文件把固定词计入组合，按两类候选数分摊原组合额度，合计保持不变。
 function splitOldCombos(rates,data){
@@ -99,9 +170,9 @@ function parseRates(line,fallback=legacyRates,data=null){
     const m=/^([^=]+)=(\d{1,3})%?$/u.exec(term);
     if(!m)throw Error('【概率】请使用“项目=百分比”，填写 0 到 100 的整数。');
     const name=m[1],n=Number(m[2]);
-    if(!Object.prototype.hasOwnProperty.call(rateIds,name))throw Error('【概率】没有“'+name.slice(0,18)+'”这一项。');
+    if(!ownKey(rateIds,name))throw Error('【概率】没有“'+name.slice(0,18)+'”这一项。');
     const key=rateIds[name];
-    if(Object.prototype.hasOwnProperty.call(explicit,key))throw Error('【概率】“'+rateNames[key]+'”重复了，请只填写一次。');
+    if(ownKey(explicit,key))throw Error('【概率】“'+rateNames[key]+'”重复了，请只填写一次。');
     if(n>100)throw Error('【概率】“'+rateNames[key]+'”应在 0% 到 100% 之间。');
     explicit[key]=n;
   }
@@ -121,7 +192,7 @@ function rateLine(rates,includeFixed=true){
     .map(([key,label])=>label+'='+values[key]+'%').join(' ');
 }
 function withRates(text,rates){
-  const rows=text.trimEnd().split(/\r\n?|\n/);
+  const rows=text.trimRight().split(/\r\n?|\n/);
   const i=rows.findIndex(l=>rateHeader.test(l));
   const line=rateLine(rates,!!rates.fixed||!!parseINI(text).fixed.length);
   if(i<0)rows.push(line);else rows[i]=line;
@@ -142,7 +213,7 @@ function selectLiteralForms(rows){
     const h=/^(【([^】]+)】|\[([^\]]+)\])\s*(.*)$/u.exec(line);
     if(h){
       const name=(h[2]||h[3]).trim();
-      block=Object.prototype.hasOwnProperty.call(sections,name)?sections[name]:null;
+      block=ownKey(sections,name)?sections[name]:null;
     }
     if(block){
       const body=h?h[4]:line;
@@ -176,7 +247,7 @@ function selectLiteralForms(rows){
 function upgradeINI(src){
   if(src.length>1000000)return src;
   const rows=src.replace(/^\uFEFF/,'').split(/\r\n?|\n/);
-  const find=key=>rows.findIndex(x=>x.trimStart().startsWith('【'+key+'】')||x.trimStart().startsWith('['+key+']'));
+  const find=key=>rows.findIndex(x=>x.trimLeft().startsWith('【'+key+'】')||x.trimLeft().startsWith('['+key+']'));
   const val=key=>{const i=find(key);return i<0?'':rows[i].trim().slice(4).trim()};
   const first=k=>BUILTIN[k].split('\n')[0].slice(4);
   const old=val('排除'),sub=val('副库'),hasFixed=find('固定')>=0;
@@ -217,7 +288,7 @@ function upgradeINI(src){
 function parseINI(src){
   if(src.length>1000000)throw Error('配置超过 100 万字符，请缩小后再导入。');
   let rows=upgradeINI(src).replace(/^\uFEFF/,'').split(/\r\n?|\n/);
-  const byName=Object.fromEntries(Object.entries(labels).map(([k,v])=>[v,k]));
+  const byName=bankMap(Object.entries(labels).map(([k,v])=>[v,k]));
   byName['排除']='exclude';byName['概率']='rates';
   let found={}, section='';
   for(let i=0;i<rows.length;i++){
@@ -226,9 +297,9 @@ function parseINI(src){
     let h=l.match(/^(?:【([^】]+)】|\[([^\]]+)\])\s*(.*)$/u);
     if(h){
       let name=(h[1]||h[2]).trim();
-      if(!Object.prototype.hasOwnProperty.call(byName,name))throw Error('第 '+(i+1)+' 行的栏目无法识别，请检查栏目名。');
+      if(!ownKey(byName,name))throw Error('第 '+(i+1)+' 行的栏目无法识别，请检查栏目名。');
       section=byName[name];
-      if(Object.prototype.hasOwnProperty.call(found,section))throw Error('【'+name+'】出现了两次，请合并到同一行。');
+      if(ownKey(found,section))throw Error('【'+name+'】出现了两次，请合并到同一行。');
       found[section]=[h[3]];
     }else if(section==='rates')throw Error('【概率】请把各项写在同一行，项目之间用空格隔开。');
     else if(section)found[section].push(l);

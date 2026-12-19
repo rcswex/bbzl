@@ -150,7 +150,7 @@ const historyLimit = 20;
 function createSession(length = defaultLength){
   return {length, rates:null, records:[], index:-1, readingMode:'auto', editorX:0, editorY:0};
 }
-const sessions = Object.fromEntries(Object.keys(BANKS).map(id=>[id,createSession()]));
+const sessions = bankMap(Object.keys(BANKS).map(id=>[id,createSession()]));
 let session = sessions.thunder;
 let displayed = null;
 
@@ -193,22 +193,23 @@ function loadRates(mode,selected){
 }
 const logo=$('cat');
 const catArt={
+  launch:{src:document.querySelector('#proInvite .piCat').getAttribute('src'),alt:'戴着墨镜、乘火箭起飞的紫猫'},
   thunder:{src:logo.getAttribute('src'),alt:logo.alt},
   motion:{src:logo.dataset.motionSrc,alt:'闭眼微笑，随着音乐翩翩起舞的粉猫'},
   custom:{src:logo.dataset.customSrc,alt:'戴着墨镜、举起扳手的紫色灵感猫'}
 };
 logo.removeAttribute('data-motion-src');
 logo.removeAttribute('data-custom-src');
-// 专业版和自定配置共用一张紫猫，单文件中也只嵌入一次。
-$('proMascot').src=catArt.custom.src;
+// 题头、版本菜单与邀请共用同一份火箭猫。
+$('proMascot').src=catArt.launch.src;
 function syncCat(kind){
-  const key=document.body.dataset.edition==='pro'?'custom':kind;
+  const key=document.body.dataset.edition==='pro'?'launch':kind;
   if(logo.dataset.bank===key)return;
   const art=catArt[key];
   logo.classList.remove('laugh');
   logo.dataset.bank=key;logo.alt=art.alt;logo.src=art.src;
   const decoration=$('decoration');
-  if(decoration)decoration.src='./assets/images/header-'+key+'.svg';
+  if(decoration&&key!=='launch')decoration.src='./assets/images/header-'+key+'.svg';
 }
 // 内置原文只在启动时保存一次。编辑、粘贴、导入均进入自定，不根据原文猜测来源。
 let activeKind='thunder', savedCustom=null, displayedSession=null;
@@ -318,7 +319,7 @@ function cancelPending(){
   $('toast').hidden=true;
 }
 function setBank(key){
-  if(!Object.prototype.hasOwnProperty.call(BANKS,key))return;
+  if(!ownKey(BANKS,key))return;
   if(activeKind===key){uploadID++;return}
   const editing=timer!=null;
   cancelPending();
@@ -450,11 +451,7 @@ async function readFile(f){
   const id=++uploadID;
   try{
     if(f.size>4000000)throw Error('文件过大，请选择 4 MB 以内的文本文件。');
-    const buf=new Uint8Array(await f.arrayBuffer());
-    if(id!==uploadID)return;
-    let enc=buf[0]===255&&buf[1]===254?'utf-16le':buf[0]===254&&buf[1]===255?'utf-16be':'utf-8';
-    let text;
-    try{text=new TextDecoder(enc,{fatal:true}).decode(buf)}catch{text=new TextDecoder('gb18030',{fatal:true}).decode(buf)}
+    const text=await readBankText(f);if(id!==uploadID)return;
     if(text.includes('\0'))throw Error('文件含有非文本数据，请用 UTF-8 格式保存。');
     applyINI(text,f.name.replace(/\.(ini|txt)$/i,'').slice(0,80));
   }catch(e){notice('导入失败。'+e.message,true)}
@@ -655,6 +652,7 @@ function generate(automatic=false){
     if(automatic===true)return true;
     $('cat').classList.remove('laugh');void $('cat').offsetWidth;$('cat').classList.add('laugh');
     revealAfterCat();
+    document.dispatchEvent(new Event('litegenerated'));
   }catch(e){notice(e.message,true)}
 }
 function saveText(text,filename){
@@ -698,12 +696,12 @@ function showInfo(stats){
   }
   info.showModal();info.scrollTop=0;
 }
-// 切换版本保留各自页面。专业版工作区加入同一份 HTML 后，入口自动启用。
+// 切换版本保留各自页面。超级版工作区加入同一份 HTML 后，入口自动启用。
 function setupEditions(){
   const container=$('editionPicker'),toggle=$('editionToggle'),panel=$('editionPanel');
   const entries=[
     {name:'雷霆版',id:'lite',button:$('liteEdition'),page:$('liteWorkspace')},
-    {name:'专业版',id:'pro',button:$('proEdition'),page:$('proWorkspace')}
+    {name:'超级版',id:'pro',button:$('proEdition'),page:$('proWorkspace')}
   ];
   let selected=entries[0];
   function disclose(open,focusBack=false){
@@ -802,6 +800,7 @@ async function boot() {
     baseline = {...BANKS[bank].rates};
     opts = {length: defaultLength, ...baseline};
     start();
+    startPro();
     // 紫猫由版本菜单复用，预取粉猫和其他两套页眉。
     for(const src of [catArt.motion.src, './assets/images/header-motion.svg', './assets/images/header-custom.svg']){
       const image = new Image();

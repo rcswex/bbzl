@@ -107,15 +107,22 @@ function exclusionIndex(config) {
 }
 
 
-function generateText(config, opts, rng = Math.random) {
+function generateText(config, opts, rng = Math.random, grammar = null, share = 0) {
   const target = opts.length;
+  // 超级版的词级调用只分配已有的规则额度。关闭时不增加随机抽取。
+  const typed=grammar&&share&&opts.rules;
+  if(typed){
+    const part=opts.rules*share/100;
+    opts={...opts,rules:opts.rules-part,typed:part};
+  }
   const fixedWords=new Set(config.fixed||[]);
   const ordinary = (config.combos||[]).filter(x=>!fixedWords.has(x));
-  const isLiteral = kind=>kind==='combos'||kind==='fixed';
+  const isLiteral = kind=>kind==='combos'||kind==='fixed'||kind==='typed';
   const stats = { main: 0, sub: 0, rules: 0, combos: 0, fixed: 0, raw: 0, punct: 0, sentences: 0 };
-  const labels = { rules: '规则', combos: '组合', fixed: '固定', raw: '单字', sentences: '成句',
+  const labels = { typed:'词级规则',rules: '规则', combos: '组合', fixed: '固定', raw: '单字', sentences: '成句',
                    main: '主库', sub: '副库', punct: '标点' };
   const kinds = ['rules', 'combos', 'fixed', 'raw', 'sentences'];
+  if(typed){kinds.push('typed');stats.typed=0}
   const fail = msg => { throw new Error(msg); };
   if (!Number.isInteger(target) || target < 1 || target > 50000)
     fail('生成字数应为 1 到 50,000 之间的整数。');
@@ -151,9 +158,11 @@ function generateText(config, opts, rng = Math.random) {
     return limits.intact(fixed,kind==='rules'||kind==='sentences')&&limits.scan(0,fixed)>=0;
   }
   const groups=[], sizes=new Set();
+  // 回溯和定长收尾都会更换候选片段。只按最终保留的区间建立题图索引。
+  const sources=typed&&config.geometry?new Map():null;
   for(const kind of kinds){
     if(!opts[kind])continue;
-    const items=(kind==='raw'?['A']:entries(kind)).filter(t=>canUse(kind,t));
+    const items=(kind==='typed'?grammar.examples(target,sources):kind==='raw'?['A']:entries(kind)).filter(t=>canUse(kind,t));
     if(!items.length)continue;
     const byLength=new Map();
     for(const item of items){
@@ -188,6 +197,20 @@ function generateText(config, opts, rng = Math.random) {
     return false;
   }
   function chooseItem(group) {
+    if(group.kind==='typed'){
+      // 先正常抽词，收尾时只能选仍可拼够目标字数的完整规则。
+      // 几何库中 1–3 字的短式只用来满足极短目标，优先保留完整的题干或作图步骤。
+      const suitable=n=>!config.geometry||(left<4?n===left:n>=4&&(n===left||left-n>=4));
+      for(let i=0;i<16;i++){
+        const v=grammar.draw(rng,sources),n=countChars(v);
+        if(n&&suitable(n)&&fits(n)&&canUse('typed',v))return v;
+      }
+      if(config.geometry){
+        const lengths=[];
+        for(const n of group.byLength.keys())if(suitable(n)&&fits(n))lengths.push(n);
+        if(lengths.length)return pick(group.byLength.get(pick(lengths)));
+      }
+    }
     let total = 0;
     for (const [n, list] of group.byLength) if (fits(n)) total += list.length;
     if (total === group.items.length) return pick(group.items);
@@ -216,9 +239,9 @@ function generateText(config, opts, rng = Math.random) {
   const parts = [], history=[], spans=[];
   const hasRhythm=t=>/[^\p{L}\p{N}]/u.test(t);
   let finalLiteral=false;
-  const impossible='当前设置无法在保留固定词和带标点组合的同时拼出指定字数。请调整字数或启用更多片段。';
+  const impossible=typed?'请调整字数或启用更多片段，以保留完整词级规则。':'当前设置无法在保留固定词和带标点组合的同时拼出指定字数。请调整字数或启用更多片段。';
   let canSeparate=false, units=0, state=0, attempts=0, rewinds=0, rejectedUnits=0;
-  const afterTrim=tail?groups.filter(g=>g.kind!=='fixed').map(g=>{
+  const afterTrim=tail?groups.filter(g=>g.kind!=='fixed'&&g.kind!=='typed').map(g=>{
     const items=g.items.filter(t=>g.kind!=='combos'||!hasRhythm(t))
       .map(t=>trimTail(t,tail)).filter(t=>t&&canUse(g.kind,t));
     return {...g,items};
@@ -260,7 +283,7 @@ function generateText(config, opts, rng = Math.random) {
     stats.main+=mainDraws;stats.sub+=subDraws;stats[group.kind]++;
     if(mark)stats.punct++;
     finalLiteral=isLiteral(group.kind);
-    if(config.thunder && finalLiteral && hasRhythm(text))spans.push(units+mark.length,units+joined.length);
+    if((config.thunder && finalLiteral && hasRhythm(text))||group.kind==='typed')spans.push(units+mark.length,units+joined.length);
     parts.push(joined);
     units+=joined.length;
     if(units>8000000)fail('输出包含过多符号，请精简模板或减少生成字数。');
@@ -269,7 +292,7 @@ function generateText(config, opts, rng = Math.random) {
     left-=countChars(template);
   }
   // 先完成正文计数，再统一处理结尾。标点概率仅作用于片段之间。
-  let text=parts.join('').trimEnd();
+  let text=parts.join('').trimRight();
   // 组合和固定词自带的末尾标点属于原词。
   if(!finalLiteral){
     let stop=text.length;
@@ -284,6 +307,15 @@ function generateText(config, opts, rng = Math.random) {
     if(!last)fail('当前限制无法添加句末标点。');
     text+=last;
   }
-  const cuts=config.thunder?lineCuts(parts,text,spans):null;
-  return {text,stats,cuts,spans:spans.length?Uint32Array.from(spans):undefined,clipped:tail>0};
+  const cuts=(config.thunder||stats.typed)?lineCuts(parts,text,spans):null;
+  if(typed)stats.rules+=stats.typed;
+  const result={text,stats,cuts,spans:spans.length?Uint32Array.from(spans):undefined,clipped:tail>0};
+  if(sources&&spans.length){
+    result.figures=[];
+    for(let i=0;i<spans.length;i+=2){
+      const from=spans[i],to=spans[i+1],title=sources.get(text.slice(from,to));
+      if(title)result.figures.push({title,from,to});
+    }
+  }
+  return result;
 }
