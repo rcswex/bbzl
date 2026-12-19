@@ -9,10 +9,10 @@
 <title>绷不住了生成器 · 雷霆版 v1.2</title>
 <meta name="author" content="陈文戈">
 <link rel="icon" type="image/svg+xml" href="./assets/images/cat-thunder.svg">
-<link rel="stylesheet" href="./assets/css/style.css?rev=2e6602ad38">
+<link rel="stylesheet" href="./assets/css/style.css?rev=2241487067">
 <script defer src="./assets/js/engine.js?rev=fd3827236a"></script>
 <script defer src="./assets/js/config.js?rev=3c25338f6e"></script>
-<script defer src="./assets/js/app.js?rev=272df8b637"></script>
+<script defer src="./assets/js/app.js?rev=d17262545d"></script>
 </head>
 <body aria-busy="true">
 <noscript>请启用 JavaScript，再打开绷不住了生成器。</noscript>
@@ -84,7 +84,7 @@
       <div id="punctRow"></div>
     </div>
     </div>
-    <div class="run"><button id="generate" class="primary" type="button"><img class="ic" src="./assets/icons/mix.svg" alt="" aria-hidden="true"><span id="generateLabel">生成文本</span><span class="key" id="key">Ctrl ↵</span></button></div>
+    <div class="run"><button id="generate" class="primary" type="button"><img class="ic" src="./assets/icons/mix.svg" alt="" aria-hidden="true"><span id="generateLabel">生成文本</span></button></div>
   </aside>
   <section class="panel result" aria-label="生成结果">
     <div class="halftone" aria-hidden="true"></div>
@@ -131,7 +131,7 @@
       <div class="row"><h3>绷不住了生成器 · <span id="manualEdition">雷霆版</span></h3><time datetime="2026-12-17">v1.2 · 2026-12-17</time></div>
       <div class="credits"><span>© 2026 陈文戈</span><span class="creditBar" aria-hidden="true">|</span><span>使用 GPT-6.3 Astra 制作</span></div>
     </div>
-    <p>「雷霆」收录了 114 条示例中 108 个不同的完整词组，加上「老弟」「阴间」「破解」，共 111 个固定词。「娇躁」有 23 个固定词和 109 个组合，保留了「拉，柔，拉拉酷」「柔手——放」「我骚动了！」等原有节奏。打开页面时，默认用「雷霆」随机生成 100 字。「雷霆」和「娇躁」各自记住生成字数、概率和历史记录。调整字数后会自动重新生成。首次粘贴完整配置或拖入新的 .ini、.txt 文件时会自动生成。手动改写规则或调整概率后，点击生成按钮或按 Ctrl / ⌘ + Enter 重新生成。所有处理都在本机进行，刷新页面会恢复内置配置。需要保留修改时请先导出 INI。</p>
+    <p>「雷霆」收录了 114 条示例中 108 个不同的完整词组，加上「老弟」「阴间」「破解」，共 111 个固定词。「娇躁」有 23 个固定词和 109 个组合，保留了「拉，柔，拉拉酷」「柔手——放」「我骚动了！」等原有节奏。打开页面时，默认用「雷霆」随机生成 100 字。「雷霆」和「娇躁」各自记住生成字数、概率和历史记录。调整字数后会自动重新生成。首次粘贴完整配置或拖入新的 .ini、.txt 文件时会自动生成。手动改写规则或调整概率后，点击「生成文本」重新生成。所有处理都在本机进行，刷新页面会恢复内置配置。需要保留修改时请先导出 INI。</p>
     <pre>【主库】雷霆阴绷猪咪
 【规则】AB ABB AB是啥C
 【组合】猪咪 雷霆
@@ -164,7 +164,7 @@
     <p>可生成 1 至 50,000 字，计算文字和数字，忽略标点、空白与符号。结尾优先选能完整拼出目标长度的条目，拼不齐时只尝试截短末尾的普通组合或模板。若必须拆开固定词或带标点的组合，页面会提示调整字数。概率指每次抽取的机会，单次结果可能有波动。</p>
     <h3>自定配置</h3>
     <p>编辑、粘贴或导入 INI 后，左上角会换成戴墨镜、举扳手的紫猫。两个标签都显示紫色「自定」，两个内置字库均不选中。即使撤销修改或粘贴内置原文，也会保留「自定」。单独调整字数和概率滑杆不改变标签。</p>
-    <p>手动编辑后，看到「待生成」表示正文仍是上一次的结果。点击「生成文本」或按 Ctrl / ⌘ + Enter 应用编辑。再次载入已有记录的自定配置，会回到上次查看的位置。</p>
+    <p>手动编辑后，看到「待生成」表示正文仍是上一次的结果。点击「生成文本」应用编辑。再次载入已有记录的自定配置，会回到上次查看的位置。</p>
     <p>「恢复内置」回到最后选中的内置库。也可直接点选「雷霆」或「娇躁」。切回内置库后，点击「回到自定」可找回最近的自定内容。刷新前请导出需要保留的配置。</p>
     <h3>切换字库与回看结果</h3>
     <p>每个内置字库第一次打开时自动生成 100 字。切回来时，页面会恢复这个库的目标字数、概率、上次看的那一条和阅读位置。再次点选当前库，正文保持不变。</p>

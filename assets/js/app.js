@@ -512,6 +512,7 @@ function renderReading(keepScroll=false){
 }
 
 function drawRecord(record,fresh=false){
+  if(cancelReveal)cancelReveal();
   const index = session.records.indexOf(record);
   if(index<0) return;
   stopLengthTimer();
@@ -553,10 +554,97 @@ function addRecord(record){
   }
   drawRecord(record,true);
 }
+// 仅手动生成后跟随正文。每次点击最多安排一次，用户接手时立即停止。
+let cancelReveal=null;
+function revealAfterCat(){
+  if(!matchMedia('(max-width:860px)').matches&&!matchMedia('(pointer:coarse)').matches)return;
+  const cat=$('cat'), record=displayed;
+  const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const initialWidth=window.innerWidth;
+  const startY=window.scrollY;
+  let lastY=startY, frame=0, timerId=0, waiting=true;
+  const actions=['pointerdown','mousedown','touchstart','touchmove','wheel','keydown','click','input','change','visibilitychange','dragenter'];
+  function stop(){
+    if(cancelReveal!==stop)return;
+    cancelReveal=null;
+    if(frame)cancelAnimationFrame(frame);
+    clearTimeout(timerId);
+    cat.removeEventListener('animationend',settle);
+    for(const action of actions)document.removeEventListener(action,stop,true);
+    document.removeEventListener('scroll',checkScroll);
+  }
+  function checkScroll(){
+    if(Math.abs(window.scrollY-lastY)>1)stop();
+  }
+  function invalid(){
+    const v=window.visualViewport;
+    return cancelReveal!==stop||displayed!==record||document.hidden||window.innerWidth!==initialWidth||
+      (v&&v.scale>1.01)||Math.abs(window.scrollY-lastY)>1;
+  }
+  function settle(event){
+    if(!waiting||cancelReveal!==stop)return;
+    if(event&&(event.target!==cat||event.animationName!==animation))return;
+    waiting=false;
+    clearTimeout(timerId);
+    cat.removeEventListener('animationend',settle);
+    if(invalid())return stop();
+    const v=window.visualViewport, top=v?v.offsetTop:0, bottom=top+(v?v.height:window.innerHeight);
+    const body=out.getBoundingClientRect();
+    if(body.top>=top-1){
+      if(body.bottom<=bottom+1)return stop();
+      // 短句下方可能有留白，仅留白超出视野时不移动页面。
+      if(body.top<bottom&&out.scrollHeight<=out.clientHeight+1&&document.createRange){
+        const lines=document.createRange();
+        lines.selectNodeContents(out);
+        const text=lines.getBoundingClientRect();
+        if(text.height>0&&text.bottom<=bottom+1)return stop();
+      }
+    }
+    const panel=document.querySelector('.result').getBoundingClientRect();
+    // 能放得下时只滚动必要的距离，长文优先露出标题和首行。
+    const heading=panel.top-top-12;
+    const shift=body.top<top?heading:Math.min(Math.max(0,heading),panel.bottom-bottom+12);
+    const target=Math.max(0,startY+shift);
+    const distance=target-startY;
+    if(Math.abs(distance)<2)return stop();
+    if(reduced){window.scrollTo(window.scrollX,target);return stop()}
+    const duration=Math.min(420,210+Math.abs(distance)*.38);
+    let start=null;
+    function step(now){
+      if(invalid())return stop();
+      if(start===null)start=now;
+      const t=Math.min(1,(now-start)/duration);
+      window.scrollTo(window.scrollX,startY+distance*t*t*(3-2*t));
+      lastY=window.scrollY;
+      if(t<1)frame=requestAnimationFrame(step);
+      else stop();
+    }
+    frame=requestAnimationFrame(step);
+  }
+  cancelReveal=stop;
+  for(const action of actions)document.addEventListener(action,stop,{capture:true,passive:true});
+  document.addEventListener('scroll',checkScroll,{passive:true});
+  const style=getComputedStyle(cat), animation=style.animationName;
+  const length=style.animationDuration||'0s';
+  const ms=parseFloat(length)*(length.endsWith('ms')?1:1000);
+  if(reduced||animation==='none'||!ms){
+    frame=requestAnimationFrame(()=>settle());
+    return;
+  }
+  cat.addEventListener('animationend',settle);
+  // 部分内嵌浏览器漏发 animationend 时才用测得的时长兜底。
+  timerId=setTimeout(()=>settle(),ms+120);
+}
+
 function generate(automatic=false){
+  if(cancelReveal)cancelReveal();
   stopLengthTimer();
   const upgraded=upgradeINI(ini.value);if(upgraded!==ini.value)ini.value=upgraded;
-  if(!updateConfig()){notice($('summary').textContent,true);ini.focus();return}
+  if(!updateConfig()){
+    notice($('summary').textContent,true);
+    if(matchMedia('(min-width:861px) and (hover:hover) and (pointer:fine)').matches)ini.focus({preventScroll:true});
+    return;
+  }
   try{
     refreshControls(automatic===true&&document.activeElement===$('length')?'length':'');
     const res=generateText(current,opts);
@@ -566,8 +654,7 @@ function generate(automatic=false){
     $('toast').hidden=true;
     if(automatic===true)return true;
     $('cat').classList.remove('laugh');void $('cat').offsetWidth;$('cat').classList.add('laugh');
-    if(matchMedia('(max-width:860px)').matches&&out.getBoundingClientRect().bottom>innerHeight)
-      document.querySelector('.result').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});
+    revealAfterCat();
   }catch(e){notice(e.message,true)}
 }
 function saveText(text,filename){
@@ -674,7 +761,6 @@ function setupEditions(){
 }
 
 function start(){
-  if(/Mac|iPhone|iPad/.test(navigator.platform))$('key').textContent='⌘ ↵';
   setupEditions();makeRates();configure();
   $('tune').onclick=()=>{
     const toggle=$('tune');
@@ -694,6 +780,10 @@ function start(){
   $('prev').onclick=()=>moveInHistory(-1);
   $('next').onclick=()=>moveInHistory(1);
   $('generate').onclick=()=>generate();
+  // 生成按钮获得焦点时也避免组合键触发浏览器的默认点击，保留普通回车和空格。
+  $('generate').onkeydown=e=>{
+    if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))e.preventDefault();
+  };
   $('stats').onclick=()=>showInfo(true);$('helpBtn').onclick=()=>showInfo(false);
   $('infoClose').onclick=()=>info.close();$('copy').onclick=copyText;
   $('saveTxt').onclick=()=>saveText(out.textContent,'绷不住了生成器_'+safeName(displayed.name)+'_'+displayed.opts.length+'字.txt');
@@ -704,13 +794,6 @@ function start(){
     saveText(content.replace(/\r\n?|\n/g,'\r\n').replace(/(?:\r\n)+$/,'')+'\r\n',safeName(name)+'.ini');
     notice('已导出 INI，当前概率已写入文件。');
   };
-  document.addEventListener('keydown',e=>{
-    if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&!info.open&&!e.isComposing&&!$('liteWorkspace').hidden&&$('editionPanel').hidden){
-      e.preventDefault();
-      if(dialog.open){if(!updateConfig())return;dialog.close()}
-      generate();
-    }
-  });
 }
 
 async function boot() {
