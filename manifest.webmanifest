@@ -1,0 +1,16 @@
+{
+  "name": "绷不住了生成器",
+  "short_name": "绷不住了",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "browser",
+  "icons": [
+    {
+      "src": "assets/images/icon.png",
+      "sizes": "1080x1080",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

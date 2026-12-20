@@ -532,8 +532,36 @@ body[data-edition=pro] .zaps{height:62px}
 :is(#pqOpen,#pdOpen){background:#ebe4ff;color:#4b318c;font-size:13px;gap:4px;height:31px;border:1px solid #baabe7;padding:0 10px;border-radius:9px;white-space:nowrap;font-weight:700}
 :is(#pqOpen,#pdOpen):hover{background:#dacbff;border-color:#553694}
 :is(#pqOpen,#pdOpen) .ic{width:17px}
+#proWorkspace .pGlint{border-color:#ab88ed;box-shadow:0 0 0 2px #c4a7ff38,0 0 9px #ac78ff59}
+@media(prefers-reduced-motion:no-preference){
+ #proWorkspace .pGlint{position:relative;overflow:visible;background-image:linear-gradient(112deg,transparent 39%,#fff9 46%,white 49%,transparent 51%,#fffc 54%,transparent 60%);background-size:260% 100%;animation:pShine 2.55s .12s ease-in-out infinite both}
+ .pGlint:before,.pGlint:after{content:"";position:absolute;pointer-events:none;width:12px;height:12px;left:-4px;bottom:-4px;background:#9252ff;clip-path:polygon(50% 0,62% 37%,100% 50%,62% 63%,50% 100%,38% 63%,0 50%,38% 37%);animation:pStar 2.55s .16s ease-in-out infinite both}
+ .pGlint:after{left:auto;bottom:auto;right:-5px;top:-7px;width:17px;height:17px;background:#ffaf19;animation-delay:.56s}
+ @keyframes pShine{
+  0%{background-position:115% 0}
+  28%{border-color:#9955ed;box-shadow:0 0 0 3px #bd98ff52,0 0 15px #ab72ff9c;background-color:#dfcbff}
+  57%,100%{background-position:-15% 0}
+ }
+ @keyframes pStar{0%,100%{transform:scale(.42) rotate(-30deg);opacity:.58}22%{transform:scale(1.06);opacity:1}40%{transform:scale(.57) rotate(18deg)}59%{transform:scale(.88);opacity:.9}}
+}
 @media(max-width:880px){#pgCats.nineCats{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:480px){:is(#pqOpen,#pdOpen){font-size:12px;padding:0 7px}:is(#pqOpen,#pdOpen) .ic{width:14px}#pgCats.nineCats .pCat{font-size:12px}}
+.printRoll{display:block;flex:none;width:max-content;margin:auto;white-space:pre;text-align:left;letter-spacing:0;word-spacing:0;line-height:1.13;font-family:Consolas,Menlo,"Liberation Mono","Courier New",monospace;font-variant-ligatures:none;font-kerning:none;color:#231d38}
+.printRoll .printTrim{color:#6845ad}
+.printRoll .printRow{display:block}
+#proWorkspace #pCard #pbText.pPrint{display:flex;flex-direction:column;overflow:auto;padding:0 2px;line-height:1.13;font-size:clamp(10px,calc(3.7vw - 2.85px),16px);font-weight:600;max-height:22em;white-space:pre;word-break:normal;-webkit-text-size-adjust:100%}
+#poRead.pPrint{font-size:clamp(8px,calc(3.5vw - 3.4px),13px);max-height:14em}
+@media(min-width:861px){#proWorkspace #pCard #pbText.pPrint{font-size:clamp(12px,calc(2.6vh - 7px),16px)}}
+#pgTiles .pgTile.pgPrintTile{height:182px}
+#pgTiles .pgExcerpt.pgPrint{display:block;overflow:hidden;font-size:6px;font-weight:600;width:100%;max-height:121px}
+@media(max-width:580px){
+ #pgTiles .pgTile.pgPrintTile{height:164px}
+ #pgTiles .pgExcerpt.pgPrint{font-size:clamp(4px,calc(1.9vw - 2.4px),5.6px)}
+}
+@media(max-width:365px){
+ #pgTiles .pgExcerpt.pgPrint{font-size:5.2px}
+ #proWorkspace #pCard #pbText.pPrint{font-size:clamp(9px,calc(3.7vw - 2.5px),11px)}
+}
 
 
 /* 紫猫首飞 */
@@ -686,3 +714,64 @@ body[data-edition=pro] .zaps{height:62px}
 }
 @media(max-width:360px){#pDiagram .pdTools .square{width:28px}#pdFit{min-width:44px}#pDiagram #pdNames{padding-inline:6px}#pdStage button{font-size:11px}}
 @media(max-width:400px){#pCard .pdAvailable #pdOpen .ic{display:none}#pCard .pdAvailable .actions{gap:3px}#pCard .pdAvailable #pbTag{max-width:26vw}}
+
+/* 诗云 */
+.pSide .pMode[hidden],#pyFree[hidden],#pModal .pyLookup [hidden]{display:none!important}
+#pyMode button{white-space:nowrap}
+#pyMode [aria-pressed=true]{background:#e6dcff}
+#pyFree{color:#67578b;font-size:13px}
+#pyBar{display:flex;align-items:stretch;gap:7px}
+#proWorkspace #pyTheme{width:36%;min-width:0;padding:5px;background:#fff;border:1px solid #b3a3df;color:#482d84;text-align:center}
+#pyBar #pPoemIndex{flex:1;min-width:0;width:auto;padding:8px;gap:4px;white-space:nowrap}
+#pyBar #pPoemIndex span{font:inherit;font-weight:550;font-size:12px;line-height:1.25;color:#6848ac}
+#pyBar #pPoemIndex .ic{flex:none;width:15px}
+#pCard #pbText.poemSheet{display:flex;flex-direction:column;padding:6px 4px;border-radius:12px;background:linear-gradient(115deg,#f6f2ff,transparent 35%,transparent 65%,#f7f3ff)}
+.poemLines{display:block;flex:none;position:relative;margin:auto;max-width:100%;text-align:center;padding:4px 0}
+.poemLines.isJue{white-space:normal;font-size:1.17em;letter-spacing:.12em;line-height:1.76}
+.poemHalf{display:block}
+.poemLines[data-seal]::after{content:attr(data-seal);display:table;color:#b53f3b;text-align:center;font:600 13px/1.25 "STKaiti","KaiTi","Songti SC","SimSun",serif;border:1px solid;border-radius:4px;box-shadow:inset 0 0 0 1px #fff, inset 0 0 0 2px #e9aaa0;letter-spacing:.12em;margin:12px auto 2px;padding:3px 4px 3px 6px;transform:rotate(-4deg)}
+.poemLines.isJue[data-seal]::after{position:absolute;bottom:9px;right:-42px;width:24px;word-break:break-all;letter-spacing:0;padding:4px 2px}
+.pyForm,.pyStatus{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#pModal #pyFormName{width:41%;min-width:0;color:#432880}
+#pyCounts,.pyNote,#pyHint{font-size:12.5px;line-height:1.55;color:#655e77}
+#pyCounts{text-align:right}
+.pyDirections{display:flex;border-radius:11px;background:#f1edf9;padding:4px;gap:4px;margin:12px 0}
+.pyDirections button{flex:1;border-radius:8px;min-height:33px;font-size:14px;color:#645b7c;border:1px solid transparent}
+.pyDirections [aria-pressed=true]{color:#472883;border-color:#d6c8f5;background:white;box-shadow:0 2px 3px #5336851a}
+#pModal .pyLookup .link{color:#603aa4;font-size:13px;min-height:24px;flex:none}
+#pModal .pyLookup .pField{margin:9px 0}
+#pModal .pyLookup textarea{margin-top:4px;background:#fdfcff;border-color:#cfc8de}
+#pModal .pyLookup #pPoemNo{font-size:14px;min-height:0;height:6.1em;padding:8px 10px;line-height:1.5;color:#432489}
+#pModal .pyLookup #pPoemText{line-height:1.7;max-height:36vh}
+#pModal .pyLookup #pPoemText.pFive{height:5.1em;padding-block:.68em}
+#pModal .pyLookup #pPoemText.pFive.pyTall{height:8.5em}
+#pModal .pyLookup textarea[aria-invalid=true]{border-color:#c15554;background:#fff8f7}
+.pyStatus{align-items:baseline}
+#pyHint{color:#553997;font-weight:600}
+#pyHint.pyBad{color:#a32b31}
+.pyNote{margin-top:4px}
+#pmFoot .pPale{background:#f1ebff}
+#pModal:has(.pyLookup) #pmFoot .btn{white-space:nowrap}
+@media(max-width:379px){#pModal:has(.pyLookup) #pmFoot .btn{font-size:13px;padding-inline:8px}#pModal .pyLookup .pyNote{font-size:12px}}
+@media(max-width:860px){
+ #pCard #pbText.poemSheet{min-height:10em}
+ .poemLines.isJue{font-size:1.26em}
+}
+@media(max-width:480px){
+ #pModal .pyLookup #pPoemNo{font-size:16px;height:7.2em;line-height:1.46}
+ #pModal .pyLookup #pPoemText{font-size:16px}
+ #pModal .pyLookup #pPoemText.pFive{font-size:clamp(16px,4.7vw,19px)}
+ #pmFoot{gap:7px}
+ #pmFoot .btn.pPale{padding-inline:10px}
+ .pyDirections{margin:9px 0}
+ .pSide .pSep .actions{gap:5px}
+}
+@media(max-width:365px){
+ #pyBar #pPoemIndex .ic:first-child,.pSep .actions #pbReset .ic{display:none}
+ #pyBar #pPoemIndex{padding-inline:5px}
+ #pModal .pyLookup #pPoemNo{height:8.6em}
+ .poemLines.isJue{font-size:1.14em}
+ .poemLines.isJue[data-seal]::after{right:-30px}
+}
+@media(max-height:650px){#pModal .pyLookup #pPoemText{max-height:27vh}.pyDirections{margin-block:6px}}
+

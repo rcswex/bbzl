@@ -1,3 +1,631 @@
+// 只输出可打印 ASCII 与换行。每次的画签、图形和仪表共用同一个随机源。
+function asciiPrint(name,raw,rng){
+  const list=["猫猫电传", "月球猫航员", "纸箱潜伏", "猫爪咖啡馆", "键盘占领", "招财猫铺", "雨窗看鱼", "双猫合奏", "月面接收站", "远洋灯塔", "雾都天际线", "轨道舷窗", "夜班检票口", "宠物通行证", "月历便笺", "小型货运单", "环线换乘", "双声道磁带", "四轨鼓机", "便携光谱仪", "波形示波器", "迷宫寻径", "生命游戏", "分形群岛", "矩阵万花筒", "等高线图", "砖墙弹球", "方块井", "推箱地图", "齿轮传动", "逻辑电路", "单字符铺满", "全表乱序", "对称回文"],i=list.indexOf(name);
+  if(i<0)return raw;
+  const W=42,p=raw.replace(/。$/,'').trim().split(/\s+/);
+  if(p.length!==7||p.some((s,n)=>s.length!==[4,4,1,1,4,5,1][n]||/[^\x21-\x7e]/.test(s)))throw Error('画签须依次提供站名、目的地、眼睛、鼻尖、航号、时间和频道，宽度为 4、4、1、1、4、5、1。');
+  const rand=n=>Math.floor(rng()*n),pick=a=>a[rand(a.length)],many=(n,f)=>Array.from({length:n},(_,j)=>f(j)),
+    fit=(t,n=W)=>String(t).slice(0,n).padEnd(n),mid=(t,n=W)=>fit(' '.repeat(Math.max(0,(n-String(t).length)>>1))+t,n),
+    lr=(a,b,n=W)=>fit(a,Math.max(0,n-b.length))+b,grid=(h,w=W,fill=' ')=>many(h,()=>Array(w).fill(fill)),
+    put=(g,x,y,t)=>{if(g[y])for(const c of String(t)){if(x>=0&&x<g[y].length)g[y][x]=c;x++}},
+    rows=g=>g.map(r=>r.join('')),pair=n=>String(n).padStart(2,'0'),flip=t=>t.split('').reverse().join(''),
+    shuffle=a=>{for(let n=a.length;n>1;){let j=rand(n--),t=a[n];a[n]=a[j];a[j]=t}return a},
+    pi=Math.PI,sin=Math.sin,cos=Math.cos,round=Math.round,abs=Math.abs,limit=(x,n)=>Math.max(0,Math.min(n,x));
+  const [from,to,eye,nose,id,time,ch]=p,line='+--------------------------------------+';
+  if(i>=31){
+    // 测试流没有标题、框线、换行或自动补点。换行仅由显示层完成。
+    const alphabet=many(95,k=>String.fromCharCode(k+32));
+    if(i===31)return alphabet[1+rand(94)].repeat(396);
+    if(i===32)return many(4,()=>shuffle(alphabet).join('')).join('');
+    const alphabet2=pick(['.:-=+*#%@','011001','o.*OX+/','<>$/#|','oO08@*.']);
+    const top=many(5,()=>{const a=many(22,()=>pick(alphabet2)).join('');return a+flip(a)}).join('');
+    return top+flip(top);
+  }
+  const [title,content,note]=i<8?catArt(name):i<12?world():i<17?ticket():i<21?music():i<26?mathArt():arcadeArt(name);
+  const rule=pick(['--','==','--','..']),edge=rule[0];
+  const head=('.'+rule+' '+title+' ').padEnd(W+1,edge)+'.';
+  const tail="'"+edge.repeat(W)+"'";
+  return [head,...content.map(t=>'|'+mid(t)+'|'),':'+rule.repeat(21)+':','|'+mid(note)+'|',tail].join('\n');
+  function catArt(name){
+ const [a,d,e,n,id,time,ch]=p,g=grid(12),cmd=pick(['MORE TUNA!','SEND MILK!','FEED ME!','HELLO, '+d,'NAP TIME!','MIAO? MIAO!']),m=pick('^o=uw'),face=e+' '+n+' '+e;
+ const art=(x,y,t)=>t.split(';').forEach((line,i)=>put(g,x,y+i,line));
+ const post=(h,f)=>[h,rows(g),f];
+ const sky=(h,chars='..*+')=>{for(let i=0;i<h*2;i++)put(g,rand(W),rand(h),pick(chars))};
+ const bars=(w,c='.:-=+*')=>Array.from({length:w},()=>pick(c)).join('');
+ if(name==='猫猫电传'){
+  art(1,0,'     /\\_____/\\   ;    /  \'   \'  \\  ;   |   '+e+'   '+e+'   |  ;  =|     '+n+'     |= ;  =\\ '+pick(['//     //','..     ..','         '])+' /= ;    \x60-._____.-\'   ;  __/  \x60-o-\'  \\__ ');
+  art(20,0,'    .--------------. ; .--\'  FROM '+a+'   | ;<   '+mid(cmd,15)+'| ; \x60--.   '+mid(pick(['- - - -','<3  <3','.....','* . *']),8)+'   | ;    \x60--------------\' ');
+  art(1,7,' / '+pick(['(___)   (___)','(ooo)   (___)','(___)   (ooo)'])+' /|;/_______________/ |;|  [] [] [] []  | /;|____[ '+ch+' ]______|/');
+  art(23,5,'      / '+pick([')))',')) ',' ) '])+'   ; .---/---------. ; | '+bars(7)+' (O) | ; | ==========  | ; | '+a+' > '+d+' | ; \'-------------\' ');
+  put(g,18,10,'~o~~o~');
+  put(g,1,11,'o '+bars(36,'._-')+' o');
+  return post('M E O W   //   TELETYPE   '+id,a+'  >  '+d+'   /   '+time+'   /   CH '+ch);
+ }
+ if(name==='月球猫航员'){
+  sky(10);
+  const x=1+rand(6);
+  art(x,0,'     .-~~~~~-.     ;   .\' /\\___/\\ \'.   ;  /  /       \\  \\  ; [| (  '+face+'  ) |] ;  \\  \'-.   .-\'  /  ;   \'.___~~~___.\'   ;    /  [ '+ch+' ]  \\__  ;   ( o|  '+id+' |__)=;    \x60-|_______|    ;     (_/   \\_)     ');
+  art(x+19,1,'           ____ ;          |* * |;          |____|;           |    ;           |    ;           |    ;           |    ;           |    ;           |    ');
+  put(g,1,10,bars(40,'_.,~'));
+  put(g,10+rand(18),11,'(_____)');
+  put(g,24,rand(5),' -=O=-');put(g,x+18,7,'============');
+  return post('COSMIC PAWS  /  MISSION '+id,'SEA OF '+a+'   *   GRAVITY 0.16 G');
+ }
+ if(name==='纸箱潜伏'){
+  const x=2+rand(5),u=rand(10);
+  art(x+u,0,'   /\\_____/\\;  /    '+pick('?!~')+'    \\; (   '+face+'   )');
+  art(x,3,'  /------------------------/\\; /________________________/  \\;/________________________/\\___\\;|                        |   /;| '+a+'   ->   '+d+'   ^ ^ |  /;|             .--------. | /;| '+bars(10,'ilI|')+'  | '+id+' /'+ch+' | |/;|_____________|________|_|');
+  put(g,x+u+2,3,'(oo)  (oo)');
+  put(g,x+u+14+rand(3),1,pick(['< MRRRP!','< SHHH.','< ME?']));
+  put(g,3,11,'~~  '+bars(25,'- .')+'  ~~');
+  return post('SPECIAL DELIVERY   /   '+id,'CONTENTS: '+pick(['ONE SOFT LOAF','LIQUID CAT','LIVE PURR UNIT']));
+ }
+ if(name==='猫爪咖啡馆'){
+  const order=pick(['MOCHA','LATTE','MILK','COCOA']);
+  for(let i=0;i<3;i++)art(6+6*i,0,pick(['(; )',' );(']));
+  art(1,2,'  .----/\\_____/\\----.; /~~~ (  '+face+'  ) ~~~\\; |~~~(ooo)~~~(ooo)~~~|---.; |                   |-. |; |     '+mid(order,9)+'     | | |;  \\                 /--\' /;   \\_______________/----\' ; .---------------------.;  \x60===================\'');
+  art(28,1,'.-----------.;|  P A W S  |;|   CAFE    |;|-----------|;| '+lr(order,'$'+(2+rand(5)),9)+' |;| '+lr('PURR','$0',9)+' |;| - - - - - |;|   #'+id+'   |;\x60-----------\'');
+  return post('CAFE '+a+'  /  ORDER #'+id,time+'  /  '+pick(['TAKE AWAY','FOR HERE','CUP TO GO']));
+ }
+ if(name==='键盘占领'){
+  const key=pick(['ESC','F01','F02','TAB','CAP','END','DEL','INS','ALT','CMD','OPT','CTL']),x=2+rand(13);
+  art(2,0,'.------------------------------------.;| '+a+'  > '+bars(21,'ASDFJKL_')+'   _  |;\x60------------------------------------\'');
+  art(x,3,'    /\\___/\\_________    __;   (  '+face+'  )        \x60--\\_);  (___/___/___/__________) ');
+  art(2,6,' /----------------------------------\\;| [Q][W][E][R][T][Y][U][I][O][P] [<] |;|  [A][S][D][F][G][H][J][K][L]  [>]  |;|   [Z][X][C][V][B][N][M][,][.] [/]  |;| ['+key+'] [      S P A C E      ] [FN] |; \x60----------------------------------\'');
+  return post('KEYBOARD TAKEOVER  /  '+a,'HELP! '+key+' HELD FOR '+(1+rand(59))+' MIN');
+ }
+ if(name==='招财猫铺'){
+  sky(9);
+  const coin=pick(['LUCK','FISH','LOVE','GOLD']);
+  art(3,0,'       /\\_____/\\     ;  ___ /  ^   ^  \\    ; (ooo)   '+face+'   |   ; |   |=         =|   ; |   |\\__     __/    ;  \\    [--o--]  \\    ;   |  .------.   |   ;   | /  '+coin+'  \\__)   ;   | \\  $$$   /  |   ;  (___\x60------\x60___)   ');
+  const q=2+rand(6);
+  for(let j=0;j<q;j++)put(g,28,9-j,'(====='+pick(['$','@'])+'====)');
+  put(g,26,9-q,pick(['      + 1','      $$$','      * *']));
+  art(2,10,'======================================;  '+mid(a+'    '+coin+' x '+q,34));
+  return post('MANEKI  /  STALL '+ch+'-'+id,'OPEN '+time+'   /   PLEASE PET THE CAT');
+ }
+ if(name==='雨窗看鱼'){
+  sky(3,'/|.');
+  const x=19+rand(5),f=pick(['><(((o>','<o)))><']);
+  art(1,0,'+--------------+;|              |;|              |;|              |;|              |;|              |;+--------------+');
+  for(let i=0;i<15;i++)put(g,2+rand(14),1+rand(5),pick('/.|'));
+  art(2,3,'   /\\___/\\    ;  /       \\   ; (  '+face+'  )  ;  /       \\   ; |   /|\\   |  ; |  ( | )  |  ;  \\__ | __/~~);    \x60---\x60~~~\' ');
+  art(x,3,'  .------------.;  \\____________/; /~~~~~~~~~~~~~~\\;|                |;|                |;|                |; \\  Y Y Y  o o  /;  \'------------\'');
+  put(g,x+1+rand(10),6+rand(3),f);
+  put(g,x+3+rand(10),5,'o');
+  put(g,1,11,'='.repeat(40));
+  return post('RAINY DAY   /   '+time,a+' WINDOW  /  '+pick(['DRIZZLE','DOWNPOUR','SHOWERS']));
+ }
+ if(name==='双猫合奏'){
+  const tempo=60+rand(101),j=rand(2);
+  for(let i=0;i<4;i++)put(g,1+10*i+rand(6),rand(2),pick(['o-^','/|','|~','oo','*']));
+  for(let i=0;i<2;i++){
+   const x=3+i*21,y=2;
+   art(x,y,'   /\\___/\\   ;  (  '+(i?m+' '+pick('wou')+' '+m:face)+'  )  ; =\\       /= ;  / \\_o_/ \\ ');
+   art(x-1,6,i===j?'  __o     o__  ; (___\\___/___) ; |\\ /\\ /\\ /\\ | ; |_/__V__V__\\| ':'  _(o)___(o)_  ; /  | | | |  \\ ;|_|_|_|_|_|_|_|; \\__   |   __/ ');
+
+  }
+  art(18,3,' .--.;(::::); \x60--\';  ||;  ||;  ||; _||_');
+  put(g,1,10,'|'+bars(38,'-_o:*.')+'|');
+  put(g,1,11,lr('L  '+a+'  '+bars(9,'|.'),bars(9,'|.')+'  '+d+'  R',40));
+  return post('THE PURR DUET   /   '+id,tempo+' BPM   //   '+pick(['SWING','DISCO','BOSSA','JAZZ','WALTZ']));
+ }
+}
+
+  function arcadeArt(name){
+  const g=grid(13),r=rand;
+  if(name==='砖墙弹球'){
+    let n=0;
+    for(let y=0;y<12;y++)put(g,0,y,'|'+' '.repeat(40)+'|');
+    for(let y=0;y<5;y++){
+      const tile=pick(['[==]','[##]','[::]','[XX]','[//]']),gap=r(10);
+      for(let x=0;x<10;x++)if(x!==gap&&r(9)>y||x===(gap+5)%10){
+        put(g,1+x*4,y,tile);n++;
+      }
+    }
+    const x=10+r(22),d=pick([-1,1]);
+    for(let i=1;i<=4;i++)put(g,x+2*i*d,10-i,i>2?'.':'*');
+    put(g,x,10,'O');put(g,x-4+r(3),11,'<=====>');
+    put(g,0,12,'+'+'-'.repeat(40)+'+');
+    return ['BRICK / '+p[4],rows(g),lr('LEFT '+n+' / 50','SCORE '+(50-n)*10)];
+  }
+  if(name==='方块井'){
+    const piece=()=>pick(['.X./XXX/.X.','XX./.X./.XX','XXX/X.X','X.X/XXX','X../X../XXX','XX./XXX']).split('/').map(t=>t.replace(/X/g,'[]').replace(/\./g,'  '));
+    const gap=r(10),next=piece(),x=r(8);
+    let n=0;
+    for(let i=0;i<12;i++)put(g,1,i,'|'+'. '.repeat(10)+'|');
+    piece().forEach((t,y)=>put(g,2+2*x,y+1,t));
+    for(let i=0;i<10;i++)if(i!==gap){
+      const h=r(7)+1;n+=h;
+      for(let y=0;y<h;y++)put(g,2+2*i,11-y,pick(['##','%%','==']));
+    }
+    put(g,1,12,'+'+'-'.repeat(20)+'+');
+    ['+--- NEXT ---+','',...next.map(t=>mid(t,14)),'','+------------+','','  LOAD '+n+'/120','','  DROP  vvv'].forEach((t,y)=>put(g,26,y+1,t));
+    return ['GRAVITY WELL / '+p[0],rows(g),lr('STACK '+n,'FREE '+(120-n))];
+  }
+  if(name==='推箱地图'){
+    const wall='##'.repeat(21), lanes=[wall];
+    for(let y=1;y<=9;y++){
+      const a=Array(21).fill('  ');a[0]=a[20]='##';
+      if(!(y%2)){
+        const start=2+r(5),end=14+r(5),gap=7+r(7);
+        for(let j=start;j<=end;j++)if(j!==gap)a[j]='##';
+      }else if(y===5)a[1+r(19)]='@ ';
+      else{
+        const i=3+r(6),j=12+r(6),flip=r(2);
+        a[flip?j:i]='[]';a[flip?i:j]='<>'
+      }
+      lanes.push(a.join(''));
+    }
+    return ['FREIGHT / '+p[4]+' / 4 CRATES',[...lanes,wall],'@ PLAYER    [] CRATE    <> BAY    ## WALL'];
+  }
+  if(name==='齿轮传动'){
+    const a=4+r(4),c=4+r(4),rpm=5*(1+r(8)),turn=r(2);
+    let x=1;
+    [a,18-a-c,c].forEach((h,i)=>{
+      x+=h;
+      const t='ABC'[i];
+      for(const d of [-1,1]){
+        for(let j=2;j<h;j++)put(g,x+j*d,6,'-');
+        for(let j=1;j<h/2;j++)put(g,x,6+j*d,'|');
+      }
+      const dot=(v,k,l)=>put(g,x+Math.round(k*Math.cos(v)),6+Math.round(k*Math.sin(v)/2),l);
+      const spin=pick([0,.25,.5,.75]);
+      for(let j=0;j<96;j++)dot(j*Math.PI/48,h-1.2,'|/-\\|'[Math.round(j%48/12)]);
+      for(let j=0;j<2*h;j++)dot((j+spin)*Math.PI/h,h,'#');
+      put(g,x-1,6,'('+t+')');
+      put(g,x-1,0,i%2===turn?'>>>':'<<<');
+      put(g,x-1,12,t+2*h);
+      x+=h+1;
+    });
+    return ['GEAR TRAIN / TEETH',rows(g),lr('IN '+c*rpm+' RPM','OUT '+a*rpm+' RPM')];
+  }
+  if(name==='逻辑电路'){
+    const bits=()=>r(2);
+    function gate(x,y,a,b){
+      const [op,mask]=pick([['AND',8],['NAND',7],['OR',14],['NOR',1],['XOR',6],['XNOR',9]]);
+      const z=(mask>>(2*a+b))&1;
+      put(g,x,y-1,'.------.');put(g,x,y,'| '+fit(op,4)+' |--'+z);put(g,x,y+1,"'------'");
+      return [op,z];
+    }
+    function pair(y,l,m){
+      const a=bits(),b=bits();
+      put(g,1,y-1,l+' '+a+' ----');put(g,1,y+1,m+' '+b+' ----');
+      put(g,20,y,'--+');put(g,22,y<6?4:8,'|');
+      put(g,22,y<6?5:7,'+---');
+      return gate(9,y,a,b);
+    }
+    const [u,h]=pair(3,'A','B'),[v,k]=pair(9,'C','D'),[w,z]=gate(26,6,h,k);
+    put(g,37,6,'--> Y');
+    return ['LOGIC / 4 IN + 1 OUT',rows(g).slice(1,-1),'(A '+u+' B) '+w+' (C '+v+' D) = '+z];
+  }
+}
+
+  function scatter(g,amt,s){
+    for(let j=0;j<amt;j++){const a=rand(W),b=rand(g.length);g[b][a]=pick(s)}
+  }
+  function world(){
+    const g=grid(13),z=rand(14);
+    scatter(g,30,'.+.*...');
+    if(i===8){
+      const x=23+rand(9),a=3+rand(6),phase=rand(8);
+      for(let y=0;y<8;y++)for(let dx=-8;dx<=8;dx++){
+        const h=(y-3.5)/3.9,r=(dx/8)**2+h*h;
+        if(r<=1)put(g,x+dx,y,r>.80?pick('o.:*'):dx/8>cos(phase*pi/4)*Math.sqrt(1-h*h)?pick('oo@88%#'):pick('  .  '));
+      }
+      put(g,a,2,'\\    .');put(g,a,3,' \\. /');put(g,a,4,'  \\/____');put(g,a,5,'   \\___/');put(g,a,6,'    /|');put(g,a,7,'   / |');
+      for(let j=0;j<W;j++){const y=9+round(sin(j*.28+z));for(let b=y;b<13;b++)g[b][j]=b===y?'_':pick("..: o   '-")}
+      put(g,25,11,'[_]--[===]o');put(g,25,12,' o    o o  ');
+      return ['LUNAR  /  '+from+'   '+time,rows(g),'RX '+id+'    PHASE '+phase+'/8    UPLINK '+ch];
+    }
+    if(i===9){
+      const x=rand(2)?5:28,dir=x<10?1:-1,beam=rand(4),yacht=x<10?25+rand(8):2+rand(10);
+      for(let j=6;j<32;j++){
+        const y=3+round((beam-2)*j/18);
+        put(g,x+4+j*dir,y,pick('-.= '));if(j>14)put(g,x+4+j*dir,y+1,'-')
+      }
+      ['    ^','   /_\\','  |[O]|','  +===+','  /   \\','  | # |','  |   |',' /_____\\','/_______\\'].forEach((v,y)=>put(g,x,y+1,v));
+      for(let y=10;y<13;y++)for(let j=0;j<W;j++)g[y][j]=pick('~-~._  ');
+      ['   |\\','  /| \\',' /_|__\\','\\______/'].forEach((s,j)=>put(g,yacht,j+7,s));
+      return ['COAST LIGHT   /   '+id,rows(g),from+'  ---->  '+to+'     WIND '+(4+rand(18))+' KT'];
+    }
+    if(i===10){
+      put(g,4+rand(32),0,pick(['(  )','(_)',')','(*)']));
+      for(let x=0;x<W;){
+        const w=3+rand(6),y=3+rand(7);
+        put(g,x,y,'+'+'-'.repeat(w-2)+'+');if(rand(2))put(g,x+1,y-1,'|');
+        for(let j=y+1;j<11;j++)put(g,x,j,'|'+many(w-2,()=>pick(' o..: #')).join('')+'|');
+        x+=w;
+      }
+      for(let j=0;j<W;j++){g[11][j]=pick('_==-');g[12][j]=pick('"|:. ~  ')}
+      return ['NIGHT BUS   '+from+' > '+to,rows(g),'ROUTE '+ch+'    '+time+'   /   STOP '+pair(1+rand(17))];
+    }
+    const a=rng()*pi,b=6+rand(30);
+    for(let y=0;y<13;y++)for(let x=0;x<W;x++){
+      const u=(x-b)/8,v=(y-6)/4,r=u*u+v*v,t=u*cos(a)+v*sin(a);
+      if(r<1)g[y][x]=r>.78?'o':pick(t>.1?'#%88@':'..-::');
+      if(r>1&&Math.abs((u*sin(a)-v*cos(a))**2/3+t*t*6-1)<.21)g[y][x]='=';
+    }
+    for(let y=0;y<13;y++){put(g,0,y,'|:');put(g,40,y,':|')}
+    put(g,1,0,'+----[ '+id+' ]');put(g,25,12,'[ '+time+' ]----+');
+    return ['ORBITAL WINDOW / '+ch,rows(g),'ALT '+(220+z*18)+' KM    TARGET '+pick(['RHEA','IO','TITAN','LUNA'])];
+  }
+  function ticket(){
+    const bars=()=>many(38,()=>pick('|i:|I/  ')).join('');
+    if(i===12){
+      const m=rand(1440),d=25+rand(245),clock=n=>pair(Math.floor(n/60)%24)+':'+pair(n%60);
+      const seat=pair(1+rand(32))+ch,gate=pair(1+rand(23)),train='N'+(100+rand(900));
+      return ['MIDNIGHT EXPRESS   /   '+train,[
+        '',lr('     FROM '+from,'TO '+to+'     '),
+        'o====o=====o=====o=====o=====o====o',lr('     '+clock(m),'   '+clock(m+d)+(m+d>=1440?' +1':'   ')+'  '),
+        '',line,'COACH '+pair(1+rand(12))+'     SEAT '+seat+'     GATE '+gate,
+        'TRAVEL TIME  '+Math.floor(d/60)+'h '+pair(d%60)+'m    /    SINGLE',line,bars(),id+'  -  '+train+'  -  '+seat
+      ],'KEEP THIS STUB   *   '+from+' > '+to];
+    }
+    if(i===13){
+      const cat=rand(2)===0,kind=cat?'CAT':'DOG',nm=pick(cat?['MISO','MOCHI','BEAN','NORI','BISCUIT']:['TOFU','MAPLE','SPOT','PEPPER','RUFUS']);
+      const face=cat?['   /\\___/\\','  /       \\',' (  '+eye+'   '+eye+'  )','==\\   '+nose+'   /==','   / --- \\','  ( U   U )','   (_)-(_)']:['  __   __',' /  \\_/  \\','| | '+eye+' '+eye+' | |','U |  O  | U','   \\_u_/','   /   \\','  (m)_(m)'];
+      const data=['NAME     '+nm,'TYPE     '+kind,'COAT     '+pick(['WHITE','BLACK','GOLD','BICOLOR']),'TAG      '+id,'HOME     '+from,'PORT     '+to,'STATUS   CLEARED'];
+      return ['PAWSPORT  /  '+kind,['','+---------------+   '+fit('IDENTITY CARD',18),...face.map((x,k)=>'|'+mid(x,15)+'|   '+fit(data[k],18)),'+---------------+   '+fit('SIGNED:  '+(cat?'=^^=':'wuff'),18),'',bars()],from+'  //  '+to+'    PET ENTRY   '+id];
+    }
+    if(i===14){
+      const y=2000+rand(100),m=rand(12),first=new Date(Date.UTC(y,m,1)).getUTCDay(),n=new Date(Date.UTC(y,m+1,0)).getUTCDate(),j=1+rand(n);
+      const cal=many(6,b=>many(7,d=>{const v=b*7+d+1-first;return v<1||v>n?'    ':v===j?'['+pair(v)+']':' '+pair(v)+' '}).join(' '));
+      return ['DESK  /  '+y+'.'+pair(m+1),['',' SU   MO   TU   WE   TH   FR   SA ',line,...cal,line,'['+pair(j)+']   '+time+'  /  '+pick(['REHEARSAL','NIGHT SHIFT','RECITAL','CHECK-IN'])],'WEEK STARTS SUN    *    '+from];
+    }
+    if(i===15){
+      const freight=shuffle(['PAPER','TONER','WIRE','GLASS','LENS','FILM','STEEL']).slice(0,4),q=freight.map(()=>1+rand(8)),w=q.map(()=>2+rand(28)),sum=q.reduce((s,x,n)=>s+x*w[n],0);
+      return ['PARCEL  /  '+id,['',from+'  >----->----->----->  '+to,line,'ITEM          QTY     UNIT    TOTAL',
+        ...freight.map((x,k)=>fit(x,15)+pair(q[k])+'     '+pair(w[k])+' kg   '+String(w[k]*q[k]).padStart(3)+' kg'),line,lr('    NET WEIGHT',sum+' kg    '),bars(),id+' / '+from+to+' / '+ch],
+        freight.includes('GLASS')?'!!   FRAGILE   /   THIS WAY UP   !!':'MANIFEST   *   CHECKED '+time];
+    }
+    const stops=shuffle(['PIER','HILL','PARK','DOME','GATE','MILL','MALL','WEST','EAST','PORT','FARM','LAKE']),at=rand(8);
+    const g=grid(12);
+    for(let y=2;y<=9;y++)put(g,5,y,'|                              |');
+    for(const y of [2,9])put(g,5,y,'o---------o---------o----------o');
+    const coords=[[5,2],[15,2],[25,2],[36,2],[36,9],[25,9],[15,9],[5,9]];
+    coords.forEach(([x,y],n)=>put(g,x-2,y===2?1:10,stops[n]));
+    const turn=rand(2)?15:25;
+    for(let y=3;y<9;y++)put(g,turn,y,':');
+    put(g,turn,2,'+');put(g,turn,9,'+');put(g,turn,5,'x '+stops[8]);
+    put(g,...coords[at],'@');put(g,...coords[(at+1)%8],'>');
+    return ['CIRCLE LINE   /   '+ch,rows(g),'@ '+stops[at]+'    NEXT > '+stops[(at+1)%8]+'    : LOCAL'];
+  }
+  function music(){
+    const bpm=72+rand(23)*4,tone=pick(['C','D','E','F','G','A','B']),a=1+rand(5),b=1+rand(6),ph=rng()*pi;
+    if(i===17){
+      const reel=' .oXO*',r=rand(6),s=5-r;
+      const deck=['.--------------------------------------.','| o                                  o |','|  '+mid(from+' SOUND  /  '+id,34)+'  |','| .----------------------------------. |',
+        '| |    .----.              .----.    | |',
+        '| |   ( '+reel[r]+'@'+reel[r]+'  )============(  '+reel[s]+'@'+reel[s]+' )   | |',
+        "| |    '----'              '----'    | |","| '----------------------------------' |",'| o    /____o_______OO_______o____\\  o |',"'--------------------------------------'"];
+      return ['STEREO  /  SIDE '+pick('AB'),[...deck,'','[REW]  [ > PLAY ]  [FF]  [STOP]'],'C-'+pick([46,60,90])+'   '+bpm+' BPM   /   KEY '+tone];
+    }
+    if(i===18){
+      const pattern=['KICK','SNAR','HAT ','CLAP'].map((x,j)=>many(16,k=>k%8===(j===1?4:0)&&j<2?'X':rand(10)<[2,2,7,3][j]?pick('xXo'):'.'));
+      const ticks=a=>many(4,i=>a.slice(i*4,i*4+4).join(' ')).join('|');
+      return ['STEP SEQ  /  '+bpm+' BPM',['','     |1 . . .|2 . . .|3 . . .|4 . . .|',line,
+        ...pattern.map((v,j)=>['KICK','SNAR','HAT ','CLAP'][j]+' |'+ticks(v)+'|'),line,
+        'BASS |'+ticks(many(16,j=>j%4===0?tone:pick('---CDEFGAB.')))+'|',
+        '     |'+' '.repeat(2*a)+'^'+' '.repeat(30-2*a)+'|','', 'X ACCENT   x HIT   o GHOST   . REST'],'4/4    SIXTEENTHS    BANK '+ch];
+    }
+    if(i===19){
+      const peaks=many(18,()=>1+rand(10)),max=Math.max(...peaks);
+      const g=grid(12);
+      for(let y=0;y<10;y++){put(g,0,y,pair((9-y)*6)+' |');peaks.forEach((h,x)=>put(g,5+x*2,y,h===10-y?'^':h>10-y?'#':y%3===0?'.':' '))}
+      put(g,0,10,'   +------------------------------------');
+      put(g,0,11,'dB   01      05      09      13      17');
+      return ['SPECTRUM  /  '+from,rows(g),'PEAK '+6*(max-1)+' dB   @ BAND '+pair(peaks.indexOf(max)+1)];
+    }
+    const g=grid(13),waves=[['SINE',sin],['SAW',q=>2*(q/(2*pi)%1)-1],['TRI',q=>Math.asin(sin(q))*2/pi],['PULSE',q=>sin(q)>0?1:-1]],w=pick(waves);
+    for(let j=0;j<W;j++){
+      for(let y=0;y<13;y++)g[y][j]=y===6?'-':j%10===0?'|':j%5===0&&y%3===0?'.':' ';
+      const x=2*pi*j/W,k=6+round(4*w[1](a*x+ph)),l=6+round(2*sin(b*x));
+      g[k][j]=k===l?'#':'*';if(k!==l)g[l][j]='o';
+    }
+    return ['SCOPE   /   DUAL TRACE',rows(g),'* '+w[0]+' x'+a+'    o SINE x'+b+'    # CROSS'];
+  }
+  function mathArt(){
+    const h=13,band=pick([' .-+:*#%@$',' .,:;ox8#@',"  '.:!=xX#"]);
+    if(i===21){
+      const g=grid(h,41,'#'),path=[[1,1]];
+      g[1][1]=' ';
+      let sol=[];
+      while(path.length){
+        const [x,y]=path[path.length-1],step=[[0,2],[2,0],[0,-2],[-2,0]].filter(([a,b])=>g[y+b]&&g[y+b][x+a]==='#');
+        if(!step.length){path.pop();continue}
+        const [a,b]=pick(step);
+        g[y+b][x+a]=g[y+b/2][x+a/2]=' ';
+        path.push([x+a,y+b]);if(x+a===39&&y+b===11)sol=path.slice();
+      }
+      for(let j=1;j<sol.length;j++){
+        const [x,y]=sol[j],[a,b]=sol[j-1];g[y][x]=g[(y+b)/2][(x+a)/2]='.';
+      }
+      g[1][1]='S';g[11][39]='E';
+      return ['LABYRINTH  /  '+id,rows(g),'S > E     '+(sol.length-1)*2+' STEPS     . ROUTE'];
+    }
+    if(i===22){
+      let g=grid(h).map(r=>r.map(()=>rand(5)<2?1:0)),n=1+rand(13),retry=true;
+      for(let a=0;a<n;a++){
+        const ng=grid(h, W,0);
+        g.forEach((r,y)=>r.forEach((v,x)=>{
+          let c=-v;
+          for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)c+=g[(y+dy+h)%h][(x+dx+W)%W];
+          ng[y][x]=c===3||v&&c===2?1:0;
+        }));
+        // 若整版熄灭，改由一枚滑翔机作初代，从头演算。
+        if(retry&&!ng.some(r=>r.includes(1))){
+          g=ng;g[1][3]=g[2][4]=g[3][2]=g[3][3]=g[3][4]=1;
+          retry=false;a=-1;continue;
+        }
+        g=ng;
+      }
+      const v=pick('oOX#@'),text=g.map(r=>r.map(x=>x?v:' ').join(''));
+      return ['LIFE   /   GENERATION '+pair(n),text,'B3 / S23     LIVE '+text.join('').replace(/ /g,'').length+'     42 x 13 TORUS'];
+    }
+    const a=rng()*pi,b=2+rand(6),c=1+rand(4),nx=.72*cos(2*a)-.08,ny=.61*sin(2*a),stars=shuffle(['o','+','*','.','|','/','\\',' ']);
+    const img=grid(h).map((row,y)=>row.map((_,x)=>{
+      const u=(x-20.5)/11,v=(y-6)/6;
+      if(i===23){
+        let m=u,l=v,d=0;
+        while(m*m+l*l<4&&d<40){const q=m*m-l*l+nx;l=2*m*l+ny;m=q;d++}
+        return d===40?'@':band[limit(Math.floor(2.2*Math.log(1+d)),9)];
+      }
+      if(i===24){
+        const k=Math.hypot(u,v),theta=Math.atan2(v,abs(u));
+        return stars[Math.floor(abs(4*sin(b*theta)*cos(c*k+a)+6*sin(6*k)))%8];
+      }
+      const z=sin(u*b+v*2+a)+cos(v*c-u+a)+sin(u*v*4+a);
+      return ' ..:=+x%#@'[limit(round(4.5+1.55*z),9)];
+    }).join(''));
+    return i===23?['JULIA SET  /  z^2 + c',img,'c = '+nx.toFixed(3)+(ny<0?' - ':' + ')+abs(ny).toFixed(3)+'i    LIMIT 40']:
+      i===24?['KALEIDOSCOPE  /  '+id,img,b*2+' SECTORS   *   MIRROR PRINT']:
+      ['RELIEF  /  SURVEY '+id,img,'LOW   .  :  =  +  x  %  #  @   HIGH'];
+  }
+}
+
+// 从两个内置原件读取主副库，取诗云字表内的交集。固定词和组合只提供节奏素材，不能扩充字表。
+function pureLexicon(words){
+  const allowed=new Set(),sources=['thunder','motion'].map(key=>{
+    const data=parseINI(BUILTIN[key]),keep=a=>[...new Set(a.filter(c=>words.has(c)))];
+    const main=keep(data.main),sub=keep(data.sub);
+    for(const c of main.concat(sub))allowed.add(c);
+    return {main,sub,percent:data.rates.main,raw:data.combos.concat(data.fixed)};
+  });
+  if(!allowed.size)throw Error('两库在诗云字表中没有可用字。');
+  for(const src of sources){
+    src.phrases=[[],[],[],[],[],[]];
+    const seen=new Set();
+    for(const item of src.raw)for(const w of item.match(/\p{Script=Han}+/gu)||[]){
+      if(w.length>1&&w.length<=5&&!seen.has(w)&&Array.from(w).every(c=>allowed.has(c))){
+        src.phrases[w.length].push(w);seen.add(w);
+      }
+    }
+  }
+  const finals=['麻炸抓拉哈啊大爬','舒酥酷猪熟触','爆躁燥骚跳抛飘脚娇妙嗷草闹尿','柔手头抖球','咪踢痞','刚爽狂','蒸绷嘭','润顺嫩身','鬼飞雷呸','糯矬作哦摸'].map(g=>Array.from(g).filter(c=>allowed.has(c))).filter(g=>g.length>=3);
+  const starts=['骚润绷乐麻','拉柔拉拉酷','炸绷飞鬼麻','绷绷雷霆爆'].filter(w=>Array.from(w).every(c=>allowed.has(c)));
+  return {allowed,sources,finals,starts};
+}
+function pureVerse(shape,lex,rng){
+  const pick=a=>a[Math.floor(rng()*a.length)],{allowed,sources}=lex;
+  const turn=rng()<.5?0:1,drive=pick([.26,.38,.5,.62,.74]);
+  const choose=()=>sources[rng()<drive?turn:1-turn];
+  function single(src){
+    const pool=src.sub.length&&(!src.main.length||rng()*100>=src.percent)?src.sub:src.main;
+    return pool.length?pick(pool):pick([...allowed]);
+  }
+  function unit(n,src=choose()){
+    if(n===1)return single(src);
+    if(src.phrases[n].length&&rng()<(n===2 ? .63 : .48))return pick(src.phrases[n]);
+    const a=single(src),b=single(choose()),x=rng();
+    if(n===2)return x<.13?a+a:a+b;
+    if(n===3)return x<.2?a+a+b:x<.36?a+b+b:x<.7?unit(2,src)+b:a+unit(2,choose());
+    return unit(2,src)+unit(n-2,choose());
+  }
+  const beats=[[],['1'],['2'],['3','21','12'],['22','22','13','31','4'],['23','32','221','5','23'],['222','33','42','24'],['223','232','322','43','25','52'],['2222','332','44'],['333','432','225','234']];
+  const lyric=shape.name==='采桑子';
+  const regular=/^(四言|[五六七]言(?:绝句|排律|律诗))$/.test(shape.name);
+  const rhyme=(lyric||regular)&&lex.finals.length&&rng()<.75?pick(lex.finals):null;
+  let head='',tail='',last='',previous='',at=0;
+  const answers=pick(['head','tail','tail','swap','free']),refrain=unit(2),echo=rng();
+  const values=[],lines=new Set();
+  for(let i=0;i<shape.sizes.length;i++){
+    const n=shape.sizes[i],meter=pick(beats[n]||['2'.repeat(Math.floor(n/2))+(n%2?'1':'')]);
+    let line='';
+    for(let a=0;a<9;a++){
+      line='';
+      for(const length of meter)line+=unit(+length);
+      if(n>=4){
+        if(n===4&&last.length===4&&previous.length!==4){
+          if(answers==='head')line=last.slice(0,2)+unit(2);
+          if(answers==='tail')line=unit(2)+last.slice(-2);
+          if(answers==='swap')line=last.slice(-2)+unit(2);
+        }else if(i===0&&n===5&&lex.starts.length&&rng()<.12)line=pick(lex.starts);
+        else if(i===0&&echo<.34)line=refrain+line.slice(2);
+        else if(i===shape.sizes.length-1&&echo<.34)line=line.slice(0,-2)+refrain;
+        else if(n>=5&&i>1&&head.length===2&&rng()<.18)line=rng()<.5?head+line.slice(2):line.slice(0,-2)+tail;
+      }
+      if(rhyme&&(lyric?i%4!==0:i%2===1)&&!rhyme.includes(line[n-1])){
+        const sound=pick(rhyme);
+        line=line.slice(0,-1)+sound;
+      }
+      if(!lines.has(line)&&!/(.)\1\1\1/u.test(line))break;
+    }
+    for(let k=0;k<n;k++){
+      const slot=shape.positions[at++];
+      if(values[slot]===undefined)values[slot]=line[k];
+    }
+    if(!head&&n>=2){head=line.slice(0,2);tail=line.slice(-2)}
+    lines.add(line);previous=last;last=line;
+  }
+  if(values.length!==shape.size||values.some(c=>!allowed.has(c)))throw Error('绷系字数或字表不匹配，请检查所选诗体。');
+  return verseFill(shape,values);
+}
+
+
+// 逐个诗体保存本页用过的正文。试读不写入，换库和翻页也不会擦除记录。
+const verseSessions=new WeakMap();
+function composeScene(entry,mood,rng,previous=[]){
+  const {shape,lanes}=entry,pick=a=>a[Math.floor(rng()*a.length)];
+  const live=previous!==null;
+  if(!lanes.has(mood))mood=pick([...lanes.keys()]);
+  const options=lanes.get(mood);
+  let states=verseSessions.get(entry);
+  if(!states){states=new Map();if(live)verseSessions.set(entry,states)}
+  let state=live&&states.get(mood);
+  if(!state){state={used:new Set(),recent:[]};if(live)states.set(mood,state)}
+  const recent=state.recent.slice();
+  if(live)for(const r of previous.slice(0,5)){
+    if(r&&r.mood===mood&&!recent.some(x=>x.text===r.text))recent.push({text:r.text});
+  }
+  const prev=recent.slice(0,10),first=prev[0];
+  const recentLines=new Map(),recentPairs=new Map();
+  const split=text=>text.match(/\p{Script=Han}+/gu)||[];
+  function collect(map,key,w){map.set(key,(map.get(key)||0)+w)}
+  function pairs(line,f){for(let j=1;j<line.length;j++)f(line.slice(j-1,j+1))}
+  for(let i=0;i<prev.length;i++){
+    const w=1/(1+i*.72);
+    for(const line of split(prev[i].text)){
+      if(line.length>=2)collect(recentLines,line,w);
+      pairs(line,p=>collect(recentPairs,p,w));
+    }
+  }
+  function render(lane,serial){
+    if(lane.pure)return pureVerse(shape,lane.pure,rng);
+    const sequence=lane.parts.map(p=>{
+      if(serial===undefined)return pick(p);
+      const j=serial%p.length;serial=Math.floor(serial/p.length);return p[j];
+    }).join('');
+    if(!lane.full)return verseFill(shape,sequence);
+    let k=0;return shape.template.replace(/\p{Script=Han}/gu,()=>sequence[k++]);
+  }
+  let best=null,bestCost=Infinity;
+  const last=state.recent.map(r=>r.lane);
+  // 不把多条场景排成固定轮播。相同场景也从头选句。
+  let lanesFree=options;
+  if(last.length&&options.length>1){
+    const ban=new Set();
+    if(options.length>2||last[0]===last[1]||rng()<.36)ban.add(last[0]);
+    if(last.length>=3&&last[0]===last[2]&&last[1]!==last[0]){
+      ban.add(last[1]);if(options.length===2)ban.delete(last[0]);
+    }
+    if(last.length>=5&&options.length>3&&last[0]===last[3]&&last[1]===last[4])ban.add(last[2]);
+    lanesFree=options.filter(o=>!ban.has(o));
+    if(!lanesFree.length)lanesFree=options;
+  }
+  function consider(lane,text){
+    if(state.used.has(text)||prev.some(r=>r.text===text))return;
+    let cost=0,lines=split(text);
+    if(first){
+      for(const line of lines){
+        cost+=3*(recentLines.get(line)||0)*line.length;
+        pairs(line,p=>{cost+=recentPairs.get(p)||0});
+      }
+    }
+    // 适度打散并列选择，避免每次都取上一首的互补项。
+    cost+=rng()*shape.total*.26;
+    if(cost<bestCost){bestCost=cost;best={text,lane}}
+  }
+  const tries=!first?1:options[0].pure?6:22;
+  for(let n=0;n<tries;n++){
+    const lane=pick(!best&&n>=tries*.8?options:lanesFree);
+    consider(lane,render(lane));
+    if(best&&bestCost<shape.total*.045)break;
+  }
+  // 对很小的自建词句组逐项检查余下搭配，确实用尽后才开始下一轮。
+  if(!best){
+    for(const lane of options){
+      if(lane.pure)continue;
+      const count=lane.parts.reduce((v,p)=>Math.min(Number.MAX_SAFE_INTEGER,v*p.length),1);
+      const start=Math.floor(rng()*Math.min(count,1e8));
+      for(let j=0;j<Math.min(count,state.used.size+prev.length+1);j++){
+        consider(lane,render(lane,(j+start)%count));
+        if(best)break;
+      }
+      if(best)break;
+    }
+  }
+  if(!best){
+    state.used.clear();
+    const lane=pick(options);
+    best={text:render(lane),lane};
+    if(first&&best.text===first.text){
+      const other=state.recent.find(r=>r.text!==first.text);
+      if(other)best=other;
+    }
+  }
+  if(live){
+    state.used.add(best.text);
+    state.recent.unshift(best);state.recent.length=Math.min(10,state.recent.length);
+  }
+  return {text:best.text,mood};
+}
+
+
+// 诗云序号永远按原字表和诗体计算。意境只参与选句，不参与编码。
+function verseShape(q,d,render){
+  if(!q)throw Error('请选择诗体。');
+  let tick=0;
+  const template=render(q.body,d.words,false,d.grammar,()=>(tick+++.5)/d.words.length,q.name);
+  const marks=template.match(/\p{Script=Han}/gu)||[],ids=new Map(),positions=marks.map(c=>{
+    if(!ids.has(c))ids.set(c,ids.size);
+    return ids.get(c);
+  });
+  const sizes=(template.match(/\p{Script=Han}+/gu)||[]).map(s=>s.length);
+  return {name:q.name,template,positions,size:ids.size,total:positions.length,sizes};
+}
+function verseFill(shape,chars){
+  let i=0;
+  return shape.template.replace(/\p{Script=Han}/gu,()=>chars[shape.positions[i++]]);
+}
+function sceneBank(d,render){
+  if(!d.verses||!d.verses.length)return null;
+  const slots=new Map(),words=new Set(d.words),forms=new Map(d.seq.map(q=>[q.name,q]));
+  let pure;
+  if(d.words.length!==6763||!d.groups.some(g=>g.name==='汉字'&&g.ids.length===6763))throw Error('【意境】需要诗云原有的 6763 字和「汉字」词类。');
+  for(const {name,mood,body} of d.verses){
+    function issue(msg){throw Error('意境「'+name+' / '+mood+'」'+msg)}
+    if(!forms.has(name))issue('找不到对应诗体。');
+    if(!slots.has(name))slots.set(name,{shape:verseShape(forms.get(name),d,render),lanes:new Map()});
+    const {shape,lanes}=slots.get(name),parts=[],keys=[];
+    if(!mood||mood.length>16||/[=\/\r\n]/.test(mood))issue('意境名须为 1 至 16 个字符。');
+    const source=body.replace(/\s/g,'');
+    if(source==='@纯绷'){
+      if(!pure)pure=pureLexicon(words);
+      if(!lanes.has(mood))lanes.set(mood,[]);
+      lanes.get(mood).push({pure});
+      continue;
+    }
+    if(!source||source.length>16000)issue('请填写词句，每组不超过 16000 个字符。');
+    const token=/\p{Script=Han}+|\[([^\[\]]+)\]/guy;
+    let at=0;
+    while(at<source.length){
+      const m=token.exec(source);
+      if(!m)issue('请用汉字和 [备选一/备选二] 编排。');
+      at=token.lastIndex;
+      const list=m[1]?m[1].split('/'):[m[0]],n=list[0].length;
+      for(const t of list){
+        if(!t||t.length!==n)issue('同一组的词句须等长。');
+        for(const c of t)if(!words.has(c))issue('「'+c+'」不在诗云字表内。');
+      }
+      for(let j=0;j<n;j++){
+        const all=list.map(t=>t[j]);
+        keys.push(all.every(c=>c===all[0])?all[0]:parts.length+all.join(''));
+      }
+      parts.push(list);
+    }
+    const full=keys.length===shape.total;
+    if(!full&&keys.length!==shape.size)issue('需要 '+shape.total+' 字，当前 '+keys.length+' 字。');
+    if(full&&shape.total>shape.size)for(let i=0;i<shape.total;i++){
+      const j=shape.positions.indexOf(shape.positions[i]);
+      if(keys[j]!==keys[i])issue('第 '+(i+1)+' 字须复用第 '+(j+1)+' 字。请将相互关联的字放在同一组选项中。');
+    }
+    if(!lanes.has(mood))lanes.set(mood,[]);
+    lanes.get(mood).push({parts,full});
+  }
+  return slots;
+}
+
 /* 词类和词级规则只处理文本。解析时完成校验，不消耗生成器的随机数。 */
 const WordGrammar=(()=>{
   const ident=/^[\p{L}_][\p{L}\p{N}_-]{0,63}$/u;
@@ -388,7 +1016,10 @@ const ProCodec = (() => {
     if(plan)body=plan.expand(Math.floor(rng()*plan.count));
     if(lines&&!/(?:\\n|↵|换行)/.test(body))body=tokens(body).join(" ↵ ");
     const bindings=grammar&&grammar.frames&&grammar.frames.length?new Map():null;
-    const raw=walk(body,id=>words[id-1],null,lines,grammar,rng,bindings);
+    let raw=walk(body,id=>words[id-1],null,lines,grammar,rng,bindings);
+    // 画幅是独立的纯文本指令，普通模板和旧版 INI 照原样排版。
+    const plate=!lines&&/^@画幅_([^\s(]+)$/.exec(body.trim());
+    if(plate&&typeof asciiPrint==='function')raw=asciiPrint(plate[1],raw,rng);
     return bindings?FormLines.apply(raw,FormLines.plan(grammar,words,scope,bindings,rng)):raw;
   }
   function migrate(seq, old, words, grammar) {
@@ -485,7 +1116,7 @@ const ProCodec = (() => {
   function parse(ini) {
     if (typeof ini!=="string" || !ini.trim()) throw Error("请粘贴或导入 INI。");
     if (ini.length>LIMIT) throw Error("配置超过 100 万字符，请缩小后再导入。");
-    const base=[], seq=[], categories=[], groups=[], forms=[], frames=[], tables=[], headers=new Set(), unique=new Set();
+    const base=[], seq=[], categories=[], groups=[], forms=[], frames=[], tables=[], verses=[], headers=new Set(), unique=new Set();
     let share=null,part="", dict=null, n=0, layout="", hasLayout=false, featured="", hasFeature=false;
     for (const raw of ini.replace(/^\uFEFF/,"").split(/\r\n?|\n/)) {
       n++;
@@ -493,7 +1124,7 @@ const ProCodec = (() => {
       if (!l || /^(?:;|\/\/)/.test(l)) continue;
       const error = msg => Error("第 "+n+" 行"+msg);
       if (!l.startsWith("#")&&!/^【(?:换行|首选)】/.test(l)) {
-        if (/^【(?:词库|顺序|模板分类|模版分类|分类|模板|模版|词类|词级规则|定式|条件)】/.test(l)) throw error("的超级版栏目请加 # 前缀。");
+        if (/^【(?:词库|顺序|模板分类|模版分类|分类|模板|模版|词类|词级规则|定式|条件|意境)】/.test(l)) throw error("的超级版栏目请加 # 前缀。");
         if (part && !/^(?:【|\[)/.test(l)) throw error("的超级版内容请加 # 前缀。");
         part="";
         base.push(raw);
@@ -519,7 +1150,7 @@ const ProCodec = (() => {
         layout=modes.join(" ");
         part="";continue;
       }
-      const heading = /^【(词库|顺序|模板分类|模版分类|分类|模板|模版|词类|词级规则|定式|条件)】(?:\s*占比\s*=\s*(\d{1,3})%?)?$/.exec(s);
+      const heading = /^【(词库|顺序|模板分类|模版分类|分类|模板|模版|词类|词级规则|定式|条件|意境)】(?:\s*占比\s*=\s*(\d{1,3})%?)?$/.exec(s);
       if (heading) {
         part=heading[1]==="模板"||heading[1]==="模版"?"顺序":heading[1];
         if(part==="模版分类"||part==="分类")part="模板分类";
@@ -532,7 +1163,7 @@ const ProCodec = (() => {
         if (part==="词库") dict=new Map();
         continue;
       }
-      if (/^【(?:词库|顺序|模板分类|模版分类|分类|模板|模版|词类|词级规则|定式|条件)/.test(s)) throw error("的栏目格式有误。词级规则可写成 #【词级规则】占比=50%。");
+      if (/^【(?:词库|顺序|模板分类|模版分类|分类|模板|模版|词类|词级规则|定式|条件|意境)/.test(s)) throw error("的栏目格式有误。词级规则可写成 #【词级规则】占比=50%。");
       if (!part) continue;
       if (part==="词库") {
         for (const pair of tokens(s)) {
@@ -548,7 +1179,11 @@ const ProCodec = (() => {
         const eq = s.indexOf("=");
         if(eq<1)throw error("请使用「名称=内容」格式。");
         const name=s.slice(0,eq).trim(),body=s.slice(eq+1).trim();
-        if(part==="模板分类")categories.push({name,items:categoryItems(body)});
+        if(part==="意境"){
+          const k=name.lastIndexOf('/');
+          if(k<1)throw error('请按「诗体/意境=词句」填写。');
+          verses.push({name:name.slice(0,k).trim(),mood:name.slice(k+1).trim(),body});
+        }else if(part==="模板分类")categories.push({name,items:categoryItems(body)});
         else if(part==="词类"){
           const terms=tokens(body);
           if(terms.some(t=>!/^[1-9]\d*$/.test(t)||!Number.isSafeInteger(+t)))throw error("的词类请用空格分隔正整数词号。");
@@ -578,7 +1213,9 @@ const ProCodec = (() => {
         });
       }
     }
-    return normalize(base.join("\n").trim(),dict,seq,{groups,forms,frames,tables,share,layout,featured,categories});
+    const data=normalize(base.join("\n").trim(),dict,seq,{groups,forms,frames,tables,share,layout,featured,categories,verses});
+    if(verses.length)data.scenes=sceneBank(data,render);
+    return data;
   }
   function tableRows(data){
     const token=id=>/→|->|^#\d+$/u.test(data.words[id-1])?'#'+id:escape(data.words[id-1]);
@@ -602,6 +1239,7 @@ const ProCodec = (() => {
       for(const f of data.forms)lines.push("# "+f.name+"="+f.body);
     }
     lines.push(...FormLines.source(data.frames));
+    if(data.verses&&data.verses.length)lines.push("","#【意境】",...data.verses.map(v=>"# "+v.name+"/"+v.mood+"="+v.body));
     if(data.categories.length)lines.push("","#【模板分类】",...categoryRows(data).map(line=>"# "+line));
     lines.push("","#【模板】");
     for (const {name,body} of data.seq) lines.push("# "+name+"="+body);
@@ -762,6 +1400,16 @@ function commit(data,msg,keepRates=true,openFeatured=false,selected=s.which){
   else if(openFeatured||fork){view=n.mode==='order'?'Order':'Words'}
   else if(!keepRates&&s.data.featured===n.data.featured){n.which=Math.min(s.which,Math.max(0,n.data.seq.length-1));n.mode=s.mode==='order'&&n.data.seq.length?'order':'random'}
   if(keepRates&&n.modes.includes(s.line))n.line=s.line;
+  if(n.poetry&&n.data.scenes&&s.poetry&&!openFeatured){
+    n.indexMode=!!s.indexMode;n.theme=s.theme;
+    if(!fork&&s.otherVerse){
+      const prev=s.otherVerse,q=s.data.seq[prev.which];
+      const i=q?n.data.seq.findIndex(row=>row.name===q.name):-1;
+      n.otherVerse={...prev,which:Math.max(0,i),trial:null,browse:null,line:n.modes.includes(prev.line)?prev.line:n.modes[0]};
+    }
+  }else if(s.poetry){
+    n.otherVerse=null;n.indexMode=false;n.theme='';
+  }
   if(keepRates&&!openFeatured&&s.browse)n.browse={...s.browse,tops:new Map(s.browse.tops)};
   if(n.browse&&n.data.seq[n.which]&&s.data.seq!==data.seq){
     const name=n.data.seq[n.which].name;
@@ -1028,10 +1676,23 @@ btn('pwNew',()=>wordDialog());$('pwSearch').oninput=()=>{page=1;wordsView()};
 const order=()=>s.data.seq[s.which];
 const body=()=>seqDraft!==null?seqDraft:order()?order().body:'';
 function previewRng(v){
-  if(!s.poetry&&!s.cfg.geometry&&!v.includes('⟦'))return ()=>0;
+  if(!s.poetry&&!s.cfg.geometry&&!v.includes('⟦')&&!/^@画幅_/.test(v))return ()=>0;
   let seed=20261219;
   for(const ch of v)seed=(Math.imul(seed,31)+ch.codePointAt(0))>>>0;
   return ()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+}
+function printView(el,t){
+  const roll=elem('span','printRoll'),framed=t.includes('\n'),n=t.length===380?38:44;
+  if(framed){
+    const lines=t.split('\n');
+    lines.forEach((line,i)=>{
+      if(i)roll.append(document.createTextNode('\n'));
+      roll.append(elem('span',i===0||i>=lines.length-3?'printTrim':'',line));
+    });
+  }else{
+    for(let k=0;k<t.length;k+=n)roll.append(elem('span','printRow',t.slice(k,k+n)));
+  }
+  setChildren(el,roll);
 }
 function rendered(v,rng=previewRng(v),scope=order()?order().name:""){
   let t=C.render(v,s.data.words,s.lines,s.data.grammar,rng,scope);
@@ -1075,6 +1736,11 @@ function openGallery(){
     meta.append(elem('span','',q.cats.join(' · ')||(q.dynamic?'动态模板':'顺序播放')),elem('small','',q.info));
     const sample=elem('div','pgExcerpt',q.sample.trim().replace(/\s+/g,' '));
     if(s.ascii||s.lines){sample.classList.add('pgMono');sample.textContent=s.lines?q.sample.replace(/^(?:\.register [^\n]*\n)+/,''):q.sample}
+    if(s.ascii&&/^@画幅_/.test(q.body)){
+      sample.classList.add('pgPrint');
+      el.classList.add('pgPrintTile');
+      printView(sample,q.sample);
+    }
     if(s.poetry)sample.classList.add('pgVerse');
     if(q.i===s.which)label.insertAdjacentHTML('beforeend',mark('check'));
     el.append(meta,label,sample);
@@ -1130,11 +1796,15 @@ function templates(){
   }
   const rows=d.seq.map((q,i)=>{
     let sample='',info='请检查';
-    try{sample=openingVerse(q)||rendered(q.body,undefined,q.name);info=measure(sample)}catch{}
+    let mood='';
+    try{
+      const piece=verseSample(q);
+      sample=piece.text;mood=piece.mood;info=measure(sample);
+    }catch{}
     const dynamic=q.body.includes('@')||q.body.includes('⟦');
     if(q.body.includes('⟦')&&s.lines)info=C.routes(q.body).count+' 种编排';
     const search=[q.name,idx[i].join(' '),q.body,sample].join(' ').toLowerCase();
-    return {i,name:q.name,cats:idx[i],sample,info,search,dynamic};
+    return {i,name:q.name,body:q.body,cats:idx[i],sample,mood,info,search,dynamic};
   });
   const out={rows,groups};
   templateCache.set(d,out);return out;
@@ -1249,8 +1919,8 @@ function pickSeq(i,source){
 function tryTemplate(q){
   stopMotion();
   const r=s.hist[s.pos];
-  if(r&&r.order===q.name&&r.body===body()){s.trial=null;draw();return}
-  s.trial={text:q.sample,order:q.name,body:body(),framed:s.data.frames.some(f=>!f.scope||f.scope===q.name)};
+  if(r&&r.order===q.name&&r.body===body()&&(!q.mood||r.mood&&(!s.theme||s.theme===r.mood))){s.trial=null;draw();return}
+  s.trial={text:q.sample,mood:q.mood,order:q.name,body:body(),framed:s.data.frames.some(f=>!f.scope||f.scope===q.name)};
   draw(true);
 }
 function groupedTemplates(el,makeOption){
@@ -1288,13 +1958,30 @@ function parsePreview(){
     preview=rendered(v);status=(v.includes('⟦')?C.routes(v).count+' 种编排 · ':'')+(C.tokens(v).some(t=>WordGrammar.callPattern.test(t))?'示例 · 生成时按规则取词 · ':'')+C.tokens(v).length+' 项 · '+measure(preview);ok=true;
   }catch(e){status=e.message}
   updatePoemTool(ok,preview);
+  if(ok&&s.poetry&&order()&&seqDraft===null){
+    const current=s.trial||s.hist[s.pos];
+    const matches=current&&current.order===order().name&&current.body===v&&
+      (sceneFor(order())?current.mood&&(!s.theme||s.theme===current.mood):!current.mood);
+    const piece=matches?current:verseSample(order());
+    preview=piece.text;
+    const which=piece.mood?'意境创作':'随机索引';
+    status=(piece.mood||which)+' · '+measure(preview);
+    if(s.mode==='order'){
+      const label=(piece.mood?'作一首':'随机抽取')+' · '+order().name;
+      $('pbRun').querySelector('span').textContent=label;$('pbRun').title=label;
+    }
+  }
   if(ok&&s.mode==='order'&&s.cfg.geometry&&order()){
     const live=geoEligible(s,order().name,v),label=(live?'生成变式 · ':'生成 · ')+order().name;
     $('pbRun').querySelector('span').textContent=label;$('pbRun').title=label;
     if(live)status='几何变式 · 配图随题目更新 · '+measure(preview);
   }
+  const paper=ok&&s.ascii&&/^@画幅_/.test(v);
+  if(paper)status=(preview.includes('\n')?'等宽字符画 · 44 列':'纯字符测试 · 复制时不换行')+' · '+measure(preview);
   $('poState').textContent=ok&&seqDraft!==null?'未保存 · '+status:status;
   $('poRead').textContent=ok?preview:'示例写法见右上方「写法」。';
+  $('poRead').classList.toggle('pPrint',paper);
+  if(paper)printView($('poRead'),preview);
   $('poFacts').textContent=status;$('poSample').textContent=preview||'先编排模板，再按模板生成。';$('poSample').hidden=!!order();$('poFacts').hidden=!!order();
   $('poUndo').disabled=seqDraft===null;
   $('poPlay').disabled=!ok;$('poSave').disabled=!ok||seqDraft===null;
@@ -1351,7 +2038,12 @@ function saveOrders(next,idx,chosen=null){
     if(!cat){cat={name,items:[]};categories.push(cat)}
     if(!cat.items.includes(next[idx].name))cat.items.push(next[idx].name);
   }
-  const data={...s.data,seq,frames,featured,categories:categories.filter(c=>c.items.length)};C.encode(data);
+  let verses=s.data.verses||[];
+  if(old&&!adding){
+    if(removed||old.body!==next[idx].body)verses=verses.filter(v=>v.name!==old.name);
+    else verses=verses.map(v=>v.name===old.name?{...v,name:next[idx].name}:v);
+  }
+  const data={...s.data,seq,frames,verses,featured,categories:categories.filter(c=>c.items.length)};C.encode(data);
   commit(data,'模板已更新。',true,false,idx);
 }
 function namedOrder(add,withDraft=false){
@@ -1690,6 +2382,12 @@ function geometryPlate(title,text,brief=false,v=null,base=null){
 function angleFigures(){
   const angle=text.match(/(\d+)°/),x=angle?Number(angle[1]):0;
   const k=v?2*v.u-1:0,b=v&&v.branch;
+  const size=4+Math.floor((k+1)*9);
+  function scaled(p,a,c,n){
+    const r=n/dist(p[a],p[c]);
+    for(const t of Object.keys(p))p[t]=p[t].map(x=>x*r);
+    return p;
+  }
   let alt;
   function plan(...args){
     const picture=fig(...args);
@@ -1764,7 +2462,13 @@ function angleFigures(){
       const O=[0,0],A=[2.7+.5*k,-3+.6*k],B=[2,1.2+.3*k],C=[4.6-.4*k,-.7+.2*k];
       const n=v?2+Math.round(v.u*2):2,t=b?-n:n;
       if(v)alt="在△ABC外取不在三条边所在直线上的一点O。在射线OA、OB、OC"+(b?"的反向延长线":"")+"上依次取A'、B'、C'，使 OA' = "+n+"OA，OB' = "+n+"OB，OC' = "+n+"OC。求证：△ABC ∽ △A'B'C'。\n证明：由"+(b?"对顶角相等":"两角重合")+"知 ∠AOB = ∠A'OB'，且 OA∶OA' = OB∶OB' = 1∶"+n+"。故 △OAB ∽ △OA'B'，得 A'B' = "+n+"AB。同理其余两组对应边也成相同的比，命题得证。";
-      return plan({O,A,B,C,"A'":lerp(O,A,t),"B'":lerp(O,B,t),"C'":lerp(O,C,t)},
+      const p={O,A,B,C,"A'":lerp(O,A,t),"B'":lerp(O,B,t),"C'":lerp(O,C,t)};
+      if(v){
+        scaled(p,'A','B',size);
+        const ask=b?"若 A'B' = "+n*size+"，求 AB。":"若 AB = "+size+"，求 A'B'。";
+        alt=alt.replace("。\n证明：","。"+ask+"\n证明：")+"\n由对应边之比可得 "+(b?"AB = "+n*size+"÷"+n+" = "+size:"A'B' = "+size+"×"+n+" = "+size*n)+"。";
+      }
+      return plan(p,
         ['位似中心','在 △ABC 外取点 O。','ABCA','ABCO'],
         ['三条射线','从 O 出发，分别连结三个顶点。','OA OB OC',''],
         [b?'反向取点':v?'顺向取点':'加倍距离',v?'沿'+(b?'反':'原')+'方向取像点，距 O 为原来的 '+n+' 倍。':"将 OA、OB、OC 各延长一倍，得到 A'、B'、C'。","AA' BB' CC'","A'B'C'"],
@@ -1772,20 +2476,33 @@ function angleFigures(){
     }
     case '轴对称作图':{
       const M=[-5,0],N=[5,0],A=[-3,-1.7+.8*k],B=[-.5+1.5*k,-4-.5*k],C=[3.2,-.9-.5*k];
-      if(b)alt="在直线MN同侧取不共线的A、B、C。作出△ABC关于MN的对称图形△A'B'C'，再连结AB'、A'B。求证：AB' = A'B。\n作法：过各顶点作MN的垂线，向另一侧等距延长，连结三个像点。\n证明：关于MN的轴对称将A变为A'，将B'变回B。由轴对称保持距离，AB' = A'B。";
-      return plan({M,N,A,B,C,"A'":reflect(A,M,N),"B'":reflect(B,M,N),"C'":reflect(C,M,N)},
+      const p={M,N,A,B,C,"A'":reflect(A,M,N),"B'":reflect(B,M,N),"C'":reflect(C,M,N)};
+      if(b){
+        p.P=meet(A,p["B'"],M,N);
+        scaled(p,'A',"B'",size);
+        alt="在直线MN同侧取不共线的A、B、C，作△ABC关于MN的对称图形△A'B'C'。已知 A'B = "+size+"，在MN上取动点P。试确定 PA + PB 最小时P的位置，并求最小值。\n作法：过各顶点作MN的垂线，向另一侧等距延长，连结三个像点。连结AB'、A'B。\n证明：由轴对称可知 AB' = A'B，且 PB = PB'。因此 PA + PB = PA + PB' ≥ AB'。当且仅当P为AB'与MN的交点时等号成立，最小值为"+size+"。";
+      }else if(v){
+        scaled(p,'A',"A'",2*size);
+        alt=text.replace('证明：','另已知点A到MN的距离为'+size+"，求 AA' 的长。\n证明：")+"\n对称轴MN垂直平分AA'，故 AA' = "+2*size+"。";
+      }
+      return plan(p,
         ['原三角形','取不共线的 A、B、C 三点。','ABCA','ABC'],
         ['对称轴','作直线 MN，三个顶点在它的同侧。','MN','MN'],
         ['镜像点',"从各顶点向 MN 作垂线，等距延长到另一侧。","AA' BB' CC'","A'B'C'"],
-        b?['交叉连线',"AB' 与 A'B 关于直线 MN 对称，故等长。","A'B'C'A' AB' A'B",""]:['对称三角形',"依次连结 A'、B'、C'。两三角形全等，顶点绕行方向相反。","A'B'C'A'",""]);
+        b?['最短路径',"取 P 为 AB' 与 MN 的交点，此时 PA + PB 最小。","A'B'C'A' AB' A'B PB","P"]:['对称三角形',"依次连结 A'、B'、C'。两三角形全等，顶点绕行方向相反。","A'B'C'A'",""]);
     }
     case '四边形平移':{
       const p={A:[-1+k,-3],B:[1.7,.6-.4*k],C:[-.45,2.4],D:[-3,1.5+.5*k]};
       for(const t of 'ABCD')p[t+"'"]=[p[t][0]+6+k,p[t][1]-1+.7*k];
       if(b){
-        const n=6+Math.round(3*k),scale=Math.sqrt(2*n/(dist(p.A,p.B)*dist(p["A'"],foot(p["A'"],p.A,p.B))));
+          const n=size,scale=Math.sqrt(2*n/(dist(p.A,p.B)*dist(p["A'"],foot(p["A'"],p.A,p.B))));
         for(const t of Object.keys(p))p[t]=p[t].map(c=>c*scale);
         alt="四边形ABCD平移到四边形A'B'C'D'，B不在直线AA'上。若 △ABA' 的面积是"+n+"，求四边形ABB'A'的面积。\n解：由平移性质，AA' ∥ BB' 且 AA' = BB'。所以四边形ABB'A'为平行四边形。对角线BA'将它分成两个全等三角形，故所求面积为"+2*n+"。";
+      }else if(v){
+        scaled(p,'A','B',size);
+        const step=size+3+Math.round(k*2),x=p["A'"][0]-p.A[0],y=p["A'"][1]-p.A[1],r=step/Math.hypot(x,y);
+        for(const t of 'ABCD')p[t+"'"]=[p[t][0]+r*x,p[t][1]+r*y];
+        alt=text.replace('证明：',"若 AB = "+size+"，平移距离为"+step+"，另求四边形ABB'A'的周长。\n证明：")+"\n由平行四边形的性质，所求周长为 2 × ("+size+" + "+step+") = "+2*(size+step)+"。";
       }
       return plan(p,
         ['原四边形','取凸四边形 ABCD 作示例。','ABCDA','ABCD'],
@@ -2647,7 +3364,7 @@ function geoAlphabet(raw,previous,short=false,keys='',dense=false){
     const same=previous.findIndex(q=>geoName(names,q.abc||geoABC)===move);
     const visible=keys&&geoName(keys,abc);
     let score=(same<0?0:40/(same+1))+i/order.length;
-    if(repeated>=0)score+=repeated<2?400:32/(repeated+1);
+    if(repeated>=0)score+=repeated<2?400:repeated<5?100:32/(repeated+1);
     if(visible&&previous.slice(0,2).some(q=>q.labels===visible))score+=180;
     if(quad&&!/形(?:ABCD|PQRS)/.test(shown))score+=2;
     if(tri&&!/△(?:ABC|PQR)/.test(shown))score+=5;
@@ -3063,6 +3780,7 @@ btn('pbDetails',()=>{
 });
 function settings(){
   const ordered=s.mode==='order';
+  verseModes(ordered);
   $('pbFeature').title='首次打开此库时使用'+(s.data.featured?'「'+s.data.featured+'」':'随机生成');
   $('pbRandom').classList.toggle('pPicked',!s.data.featured);$('pbOrder').classList.toggle('pPicked',!!s.data.featured);
   $('pbRandom').setAttribute('aria-pressed',String(!ordered));$('pbOrder').setAttribute('aria-pressed',String(ordered));
@@ -3170,7 +3888,7 @@ function formatFigures(el,txt){
 }
 function draw(fresh=false){
   const r=s.trial||s.hist[s.pos],t=textArea;
-  $('pbResultTitle').textContent=s.trial?'模板试读':'生成结果';
+  $('pbResultTitle').textContent=s.trial?'模板试读':r&&r.mood?'意境创作':r&&r.order&&s.poetry?'随机索引':'生成结果';
   $('poBack').hidden=!s.trial;
   $('pCard').classList.toggle('isTrying',!!s.trial);
   for(const id of ['pbPrev','pbPos','pbNext','pbStats'])$(id).hidden=!!s.trial;
@@ -3193,15 +3911,25 @@ function draw(fresh=false){
   t.classList.toggle('pLong',!!r.order&&r.text.length>85);
   t.classList.toggle('pGeometry',!!s.cfg.geometry);
   t.classList.toggle('pVerse',s.poetry&&!!r.order);
+  t.classList.toggle('poemSheet',s.poetry&&!!r.order);
   t.classList.toggle('mono',s.ascii||s.lines);t.classList.toggle('byLine',s.lines||s.ascii&&!!r.order&&r.text.includes('\n'));
   $('proWorkspace').classList.toggle('pReading',!!r.order&&(r.text.length>85||r.text.split('\n').length>=6));
   const cap=clamp((t.clientWidth-14)/((parseFloat(getComputedStyle(t).fontSize)||20)*1.04),10,33);
   if(s.lines)drawRows(t,r.text);else t.textContent=r.framed||s.line==='raw'?r.text:r.cuts?readableThunder(r.text,r.cuts,s.line,cap,r.spans):genericLines(r.text,s.line,cap);
-  if(s.type==='poetry'&&r.text===openingVerse({name:r.order})&&s.line!=='raw'){
+  const paper=s.ascii&&/^@画幅_/.test(r.body||'')&&!r.framed;
+  t.classList.toggle('pPrint',paper);
+  if(paper)printView(t,r.text);
+  if(s.poetry&&r.text===openingVerse({name:r.order})&&s.line!=='raw'){
     // 只在画面中按两联排版，复制、下载、查号共用同一串原文。
     setChildren(t,elem('span','pVersePair',r.text.slice(0,12)),elem('span','pVersePair',r.text.slice(12)));
   }
   if(s.cfg.geometry&&!s.lines)formatFigures(t,t.textContent);
+  if(s.poetry&&r.order)poemSheet(t,r);
+  if(s.poetry&&r.order&&s.mode==='order'&&seqDraft===null&&order()&&r.order===order().name&&r.body===body()){
+    const preview=$('poRead');
+    if(preview.textContent!==r.text){preview.textContent=r.text;preview.scrollTop=0}
+    $('poState').textContent=(r.mood||'随机索引')+' · '+measure(r.text);
+  }
   t.scrollTop=r.scroll||0;if(fresh)t.scrollLeft=0;
   if(fresh){t.classList.remove('pop');void t.offsetWidth;t.classList.add('pop')}
 }
@@ -3209,6 +3937,7 @@ textArea.addEventListener('scroll',()=>{if(s){const r=s.trial||s.hist[s.pos];if(
 function remember(result,manual){
   s.trial=null;
   if(s.data.forms.length)result.share=s.share;
+  if(s.type==='poetry'&&result.mood)s.verseIntro=Math.min(2,(s.verseIntro||0)+1);
   result.rates={...s.rates};result.at=Date.now();
   s.hist.push(result);if(s.hist.length>20)s.hist.shift();s.pos=s.hist.length-1;draw(true);
   if(manual)celebrate();
@@ -3243,19 +3972,27 @@ function orderedResult(){
   const scope=order()?order().name:'草稿';
   const source=body();
   if(geoEligible(s,scope,source))return geometryResult(scope,source);
+  if(seqDraft===null&&sceneFor(order())){
+    const recent=[s.trial,s.hist[s.pos],...s.hist.slice(-12).reverse()].filter(r=>r&&r.order===scope);
+    const intro=s.type==='poetry'?['赛博','绷系'][s.verseIntro||0]:null;
+    return {...composeScene(sceneFor(order()),intro||s.theme,Math.random,recent),order:scope,body:source};
+  }
   let text=rendered(source,Math.random);
-  if(source.includes('⟦')){
-    // 优先更换门序。备选不足时先避开最近一次，再比较完整正文。
-    const ops=t=>s.lines?t.split('\n').map(l=>l.trim().split(/\s/,1)[0]).join('/'):t;
-    const last=s.hist.filter(x=>x.order===scope&&x.body===source).slice(-5).reverse();
-    if(s.trial&&s.trial.order===scope)last.unshift(s.trial);
-    const recent=last.map(x=>ops(x.text));
+  if(source.includes('⟦')||source.includes('@')&&(['building','asm','quantum','ascii'].includes(s.type)||s.type==='custom'&&s.ascii)){
+    // 对照正在看的试读或历史和最近五次。完整重抽，绑定的生成参数始终成组使用。
+    const same=x=>x&&x.order===scope&&x.body===source,shown=s.trial||s.hist[s.pos];
+    const last=s.hist.filter(same).slice(-5).reverse().filter(x=>x!==shown);
+    if(same(shown))last.unshift(shown);
+    const key=t=>s.lines?t.split('\n').map(l=>l.trim().split(/\s/,1)[0].replace(/.*:$/,'')).join('/'):
+      s.ascii&&t.includes('\n')?t.split('\n').slice(1,-2).join('\n'):s.type==='building'?t.replace(/[A-Za-z0-9.]+/g,'#'):t;
+    const recent=last.map(x=>key(x.text));
     let score=-1;
     for(let k=0;k<24&&last.length;k++){
       const t=k?rendered(source,Math.random):text;
-      const i=recent.indexOf(ops(t)),value=i<0?20:i*2+(last.some(x=>x.text===t)?0:1);
+      const i=recent.indexOf(key(t)),j=last.findIndex(x=>x.text===t);
+      const value=j>=0?j:i<0?20:10+i;
       if(value>score){score=value;text=t}
-      if(i<0)break;
+      if(value===20)break;
     }
   }
   return {text,order:scope,body:source,framed:s.data.frames.some(f=>!f.scope||f.scope===scope)};
@@ -3279,14 +4016,18 @@ function randomResult(){
 function run(auto=false){
   stopMotion();
   try{
-    const result=s.mode==='order'?orderedResult():randomResult();
+    let result=s.mode==='order'?orderedResult():randomResult();
+    if(s.mode==='random'&&['geometry','building','asm','quantum','ascii'].includes(s.type)){
+      const current=s.hist[s.pos];
+      for(let i=0;current&&result.text===current.text&&i<8;i++)result=randomResult();
+    }
     if(s.cfg.geometry)checkNotation(result.text);
     remember(result,!auto);
   }catch(e){report(e.message,true)}
 }
 function initial(){
   draw();
-  const first=!s.hist.length&&s.mode==='order'&&openingVerse(order());
+  const first=!s.hist.length&&s.mode==='order'&&!sceneFor(order())&&openingVerse(order());
   if(first){remember({text:first,order:order().name,body:body()},false);return}
   run(true);
 }
@@ -3306,9 +4047,20 @@ btn('pbStats',()=>{
   const r=s.hist[s.pos];let lines=[['字库',s.name],['生成方式',r.order?'模板 · '+r.order:'算法生成'],['正文长度',measure(r.text)]];
   if(r.stats)for(const [k,t] of [['main','主库'],['sub','副库'],...filters.filter(([k])=>!s.lines||k!=='punct'),['raw','单字直出']])lines.push([t+'（'+r.rates[k]+'%）',r.stats[k]+' 次']);
   if(r.stats&&r.share!=null)lines.splice(6,0,['其中词级规则（占规则 '+r.share+'%）',(r.stats.typed||0)+' 次']);
-  if(r.order)lines.push(['模板项数',C.tokens(r.body).length]);
+  if(r.order&&s.poetry){
+    lines[1][1]=r.mood?'意境创作':'随机索引';
+    lines.push(['诗体',r.order]);
+    if(r.mood)lines.push(['意境',r.mood]);
+    const q=s.data.seq.find(x=>x.name===r.order&&x.body===r.body);
+    if(q&&s.data.words.length===6763){
+      try{
+        const id=r.poemIndex||verseIndex(q).rank(r.text);
+        lines.push(['诗云序号',id.length+' 位']);
+      }catch{}
+    }
+  }else if(r.order)lines.push(['模板项数',C.tokens(r.body).length]);
   show('本次统计',lines.map(([a,b])=>'<div class="pBankItem"><b>'+esc(a)+'</b>'+esc(b)+'</div>').join('')+
-  (s.lines?hint('每个片段占一行。'):r.stats?hint('括号内为生成时的设定。统计抽取次数，末尾补标点单独处理。'):'')+(r.clipped?hint('末段已按目标字数截短。'):''),[['完成',close]]);
+  (s.lines?hint('每个片段占一行。'):r.stats?hint('括号内为生成时的设定。统计抽取次数，末尾补标点单独处理。'):'')+(r.clipped?hint('末段已按目标字数截短。'):''),s.poetry&&r.order&&!$('pPoemIndex').hidden?[['诗云索引',()=>{close();$('pPoemIndex').click()},'pPale'],['完成',close]]:[['完成',close]]);
 });
 
 // 词类编辑区复用 INI 的校验和编号迁移。试抽不写入历史，也不改变概率。
@@ -3373,25 +4125,88 @@ btn('pwTypes',()=>clean(()=>{
   safe(preview)();
 }));
 
-// 五言开篇保留原句读，只反查其原有编号。
+// 两种玩法共用诗体和序号规则，分别保存所选诗体、试读、分行和历史。
 function openingVerse(q){
-  return s.type==='poetry'&&q&&q.name==='五言'?'啊啊啊啊啊，啊啊啊啊啊，啊啊啊啊啊，啊啊啊啊唉。':'';
+  return s.poetry&&q&&/^(五言|五言绝句)$/.test(q.name)?'啊啊啊啊啊，啊啊啊啊啊，啊啊啊啊啊，啊啊啊啊唉。':'';
 }
-// 词号减一即为 6763 进制的一位。首字为最高位，正文和编号均按当前诗体计算。
-// 内置诗体每个独立槽从全字表抽取。以不同字符标记各次抽取，得到叠句和回文的复用位置。
-function verseMap(){
-  let tick=0;
-  const marks=rendered(body(),()=>(tick++ + 0.5)/6763).match(/\p{Script=Han}/gu)||[];
-  const slots=new Map(),positions=marks.map(ch=>{
-    if(!slots.has(ch))slots.set(ch,slots.size);
-    return slots.get(ch);
-  });
-  return {positions,size:slots.size};
+function sceneFor(q){
+  return s.poetry&&!s.indexMode&&q&&s.data.scenes&&s.data.scenes.get(q.name);
 }
-// 十进制编号与 6763 进制词号逐位互换。末位加减 1 处理从 1 开始的编号。
-// 每次乘加最多 67630，不需要把整串编号转成浮点数，也不依赖 BigInt。
+function verseSample(q){
+  const entry=sceneFor(q);
+  if(entry)return composeScene(entry,s.theme,previewRng('⟦'+q.name+(s.theme||'')),null);
+  return {text:openingVerse(q)||rendered(q.body,undefined,q.name)};
+}
+function verseModes(ordered){
+  const use=!!(ordered&&s.poetry&&s.data.scenes);
+  $('pyMode').hidden=$('pyFree').hidden=!use;
+  $('pbRandom').parentElement.hidden=use;
+  $('pyCompose').setAttribute('aria-pressed',String(!s.indexMode));
+  $('pyRandom').setAttribute('aria-pressed',String(!!s.indexMode));
+  if(!use)$('pyTheme').hidden=true;
+}
+function verseRefresh(){
+  templateCache.delete(s.data);displayedData=null;listOwner=null;
+  renderAll();
+}
+function verseSwitch(index,init=true){
+  if(!!s.indexMode===index)return;
+  stopMotion();saveListTop();
+  const {which,hist,pos,trial,browse,line}=s;
+  const restore=s.otherVerse||{which:Math.max(0,s.data.seq.findIndex(q=>openingVerse(q))),hist:[],pos:-1,trial:null,browse:null,line:s.modes[0]};
+  s.otherVerse={which,hist,pos,trial,browse,line};
+  Object.assign(s,restore);s.indexMode=index;
+  s.mode='order';seqDraft=null;view='Order';
+  verseRefresh();
+  if(init){if(!s.hist.length)initial();else draw()}
+}
+btn('pyRandom',()=>clean(()=>verseSwitch(true)));
+btn('pyCompose',()=>clean(()=>verseSwitch(false)));
+btn('pyFree',()=>pickMode('random'));
+$('pyTheme').onchange=()=>{
+  const next=$('pyTheme').value;
+  $('pyTheme').value=s.theme||'';
+  clean(()=>{saveListTop();s.theme=next;verseRefresh();run(true)});
+};
+function poemSheet(t,r){
+  const wrap=elem('span','poemLines');
+  if(r.mood)wrap.dataset.seal=r.mood;
+  const short=/^(五言绝句|七言绝句|六言绝句|四言)$/.test(r.order);
+  if(r.mood&&short&&s.line==='sentence'){
+    const lines=t.textContent.split(/([^\n，。]+[，。])/).filter(Boolean);
+    for(const x of lines)wrap.append(x==='\n'?document.createTextNode(x):elem('span','poemHalf',x));
+    wrap.classList.add('isJue');
+  }else while(t.firstChild)wrap.append(t.firstChild);
+  setChildren(t,wrap);
+}
+function updatePoemTool(ok,preview){
+  const b=$('pPoemIndex'),menu=$('pyTheme'),q=order(),entry=sceneFor(q);
+  $('pyBar').hidden=b.hidden=menu.hidden=true;
+  if(!ok||!s.poetry||!q||seqDraft!==null||s.data.words.length!==6763)return;
+  const shape=verseShape(q,s.data,C.render);
+  if(!shape.size||shape.total!==countChars(preview))return;
+  $('pyBar').hidden=b.hidden=false;
+  b.querySelector('span').textContent=entry?'查序号':'诗文 ⇄ 序号';
+  b.setAttribute('aria-label','诗云索引，输入诗文查序号或按诗云序号取诗');
+  b.title='查询'+q.name+'的诗云序号';
+  if(entry){
+    const opts=[new Option('随机意境','')];
+    const moods=['江南','山居','边塞','怀人','赛博','绷系'];
+    const six=entry.lanes.size===6&&moods.every(m=>entry.lanes.has(m));
+    if(six){
+      for(const [name,list] of [['古典 · 2/3',moods.slice(0,4)],['现代抽象 · 1/3',moods.slice(4)]]){
+        const group=elem('optgroup');group.label=name;
+        for(const m of list)group.append(new Option(m,m));
+        opts.push(group);
+      }
+    }else for(const m of entry.lanes.keys())opts.push(new Option(m,m));
+    setChildren(menu,...opts);menu.value=entry.lanes.has(s.theme)?s.theme:'';
+    menu.hidden=false;menu.title=six?'随机意境中，古典占三分之二，现代抽象占三分之一。':'随机时各意境等概率出现。';
+  }
+}
+// 词号减一是 6763 进制的一位。十进制用数字数组运算，超长诗云序号不会损失精度。
 function verseDigits(digits,from,to,offset){
-  const result=[0]; // 低位在前，便于进位
+  const result=[0];
   for(let i=0;i<digits.length;i++){
     let carry=Number(digits[i])+(i===digits.length-1?offset:0);
     for(let j=0;j<result.length;j++){
@@ -3402,87 +4217,160 @@ function verseDigits(digits,from,to,offset){
   }
   return result.reverse();
 }
-function updatePoemTool(ok,preview){
-  const button=$('pPoemIndex'),name=order()&&order().name;
-  if(!(ok&&s.type==='poetry'&&name&&seqDraft===null)){button.hidden=true;return}
-  const {positions,size}=verseMap();
-  button.hidden=!(size&&s.data.words.length===6763&&countChars(preview)===positions.length);
-  if(!button.hidden){
-    button.querySelector('span').textContent='6763'+String(size).replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
-    button.setAttribute('aria-label','诗云索引，'+name+'，共 6763 的 '+size+' 次方首');
+function verseIndex(q){
+  const shape=verseShape(q,s.data,C.render),{positions,total,sizes,size}=shape;
+  const words=s.data.words,ids=new Map(words.map((ch,i)=>[ch,i])),base=words.length;
+  const maximum=verseDigits(Array(size).fill(base-1),base,10,1).join('');
+  const opening=openingVerse(q),bounds=new Map();
+  let cursor=0;
+  sizes.forEach((v,i)=>{cursor+=v;bounds.set(cursor,i)});
+  function rank(value){
+    const text=[],cuts=[];
+    for(const ch of value){
+      if(/[\n\r，。、！？；：,.!?;:]/.test(ch)){
+        if(text.length)cuts.push(text.length);
+        continue;
+      }
+      if(/[\s“”‘’"'「」『』《》…—·　]/.test(ch))continue;
+      if(!ids.has(ch))throw Error('第 '+(text.length+1)+' 字「'+ch+'」不在诗云的 6763 字内。请只粘贴正文，省去题名与作者。');
+      text.push(ch);
+    }
+    if(text.length!==total){
+      const diff=total-text.length;
+      throw Error(q.name+'共 '+total+' 字，已输入 '+text.length+' 字，'+(diff>0?'还差 '+diff+' 字。':'多了 '+(-diff)+' 字。'));
+    }
+    for(const k of cuts)if(!bounds.has(k)){
+      let start=0,i=0;
+      while(start+sizes[i]<k)start+=sizes[i++];
+      throw Error('第 '+(i+1)+' 句应为 '+sizes[i]+' 字，请检查第 '+k+' 字后的断句，或粘贴无标点的连续正文。');
+    }
+    const digits=[];
+    for(let i=0;i<total;i++){
+      const slot=positions[i];
+      if(slot===digits.length)digits.push(ids.get(text[i]));
+      else if(digits[slot]!==ids.get(text[i])){
+        const j=positions.indexOf(slot);
+        throw Error('第 '+(i+1)+' 字应与第 '+(j+1)+' 字相同。这里应是「'+text[j]+'」，当前为「'+text[i]+'」。');
+      }
+    }
+    return verseDigits(digits,base,10,1).join('');
   }
+  const openingId=opening?rank(opening):'';
+  function poem(value){
+    const digits=value.replace(/\s/g,'').replace(/[０-９]/g,c=>c.charCodeAt(0)-65296).replace(/^0+(?=\d)/,'');
+    if(!/^\d+$/.test(digits)||digits==='0')throw Error('诗云序号从 1 开始，请输入正整数。');
+    if(digits.length>maximum.length||(digits.length===maximum.length&&digits>maximum))throw Error('诗云序号超出本诗体范围，须小于或等于 6763 的 '+size+' 次方。');
+    if(digits===openingId)return opening;
+    const indexes=verseDigits(digits,10,base,-1);
+    return verseFill(shape,Array(size-indexes.length).fill(words[0]).concat(indexes.map(j=>words[j])));
+  }
+  return {...shape,rank,poem,opening,openingId,maximum};
 }
 btn('pPoemIndex',safe(()=>{
   if($('pPoemIndex').hidden)return;
-  const name=order().name,template=rendered(body()),{positions,size}=verseMap(),total=positions.length;
-  const words=s.data.words,ids=new Map(words.map((ch,i)=>[ch,i]));
-  const base=words.length,maximum=verseDigits(Array(size).fill(base-1),base,10,1).join('');
-  const current=s.trial||s.hist[s.pos];
-  const opening=openingVerse(order());
-  const openingId=opening?rank(opening):'';
-  const actual=current&&current.order===name&&current.body===body()?current.text:template;
-  function poem(value){
-    const digits=value.trim().replace(/^0+(?=\d)/,'');
-    if(!/^\d+$/.test(digits)||digits==='0')throw Error('编号从 1 开始，请输入十进制正整数。');
-    if(digits.length>maximum.length||(digits.length===maximum.length&&digits>maximum))throw Error('编号超出范围，'+name+'最多有 6763 的 '+size+' 次方首。');
-    if(digits===openingId)return opening;
-    const slots=verseDigits(digits,10,base,-1);
-    const text=Array(size-slots.length).fill(words[0]).concat(slots.map(j=>words[j]));
-    let i=0;
-    return template.replace(/\p{Script=Han}/gu,()=>text[positions[i++]]);
+  const previous=s.trial||s.hist[s.pos];
+  const current=previous&&s.data.seq.findIndex(q=>q.name===previous.order&&q.body===previous.body);
+  let selected=previous&&current>=0&&previous.order?current:s.which,model,valid=false;
+  function output(){
+    if(!valid)return;
+    const text=model.poem(num.value),poemIndex=model.rank(text);
+    close();stopMotion();
+    clean(()=>{
+      if(s.data.scenes&&!s.indexMode)verseSwitch(true);
+      if(s.which!==selected)pickSeq(selected);
+      const result={text,poemIndex,order:order().name,body:body()};
+      const last=s.hist[s.pos];
+      if(last&&last.text===text&&last.order===result.order){s.trial=null;draw();return}
+      remember(result,true);
+    });
   }
-  function rank(value){
-    const text=Array.from(value.replace(/[\s，。、！？；：,.!?;:]/gu,''));
-    if(text.length!==total)throw Error(name+'需要 '+total+' 个汉字，当前 '+text.length+' 个。');
-    const used=[];
-    for(const [i,ch] of text.entries()){
-      const slot=positions[i];
-      if(slot<used.length){
-        if(used[slot]!==ch)throw Error('第 '+(i+1)+' 字须与第 '+(positions.indexOf(slot)+1)+' 字相同。');
-        continue;
-      }
-      used.push(ch);
-      if(!ids.has(ch))throw Error('「'+ch+'」不在诗云的 6763 字中。');
-    }
-    return verseDigits(used.map(ch=>ids.get(ch)),base,10,1).join('');
+  show('诗云索引',
+    '<div class="pyLookup">'+
+    '<div class="pyForm"><select id="pyFormName" aria-label="诗体"></select><span id="pyCounts"></span></div>'+
+    '<div class="pyDirections" role="group" aria-label="查询方向"><button id="pyByText">诗文查序号</button><button id="pyByNum">序号取诗</button></div>'+
+    '<div id="pyPair">'+
+    '<div class="pField" id="pyVerseBox"><div class="row"><label for="pPoemText">诗文</label><button class="link" id="pyUse">当前诗文</button></div>'+
+    '<textarea id="pPoemText" maxlength="2500" rows="4" spellcheck="false" aria-describedby="pyHint" placeholder="粘贴正文，可省去标点与分行"></textarea></div>'+
+    '<div class="pField" id="pyNumberBox"><div class="row"><label for="pPoemNo">诗云序号</label><button class="link" id="pPoemStart">回到开篇</button></div>'+
+    '<textarea id="pPoemNo" maxlength="1200" inputmode="numeric" rows="3" spellcheck="false" aria-describedby="pyHint" placeholder="输入从 1 开始的十进制序号"></textarea></div></div>'+
+    '<div class="pyStatus"><span id="pyHint" role="status"></span><button id="pyClear" class="link">清空</button></div>'+
+    '<div class="pyNote">按句读、字数和复字查号，不限平仄和韵部。请省去题名与作者。</div></div>',
+    [cancel,['复制序号',()=>copyNumber(),'pPale'],['显示此诗',output]]);
+  const num=$('pPoemNo'),verse=$('pPoemText'),forms=$('pyFormName'),status=$('pyHint');
+  const submit=$('pmFoot').lastElementChild,copy=submit.previousElementSibling;
+  const byText=$('pyByText'),byNum=$('pyByNum'),restore=$('pPoemStart');
+  groupedTemplates(forms,q=>new Option(q.name,q.i,false,q.i===selected));
+  function setup(i){
+    selected=i;forms.value=String(i);const q=s.data.seq[i];
+    model=verseIndex(q);
+    $('pyCounts').textContent=model.total+' 字 · '+model.sizes.length+' 句'+(model.total===model.size?'':' · '+model.size+' 个独立字位');
+    restore.hidden=!model.opening;
+    $('pyUse').hidden=!(previous&&current>=0);
+    const lines=model.template.split('\n');
+    verse.rows=Math.min(7,Math.max(3,lines.length));verse.classList.toggle('pFive',!!model.opening);
+    verse.style.setProperty('--verse-width',Math.max(...lines.map(l=>l.length))*1.04);
   }
-  show('诗云索引 · '+name,
-    hint((total===size?'':'本式共 '+total+' 字，其中 '+size+' 个位置可独立选字。')+'编号从 1 开始，按词号排列。输入编号取诗，或粘贴 '+total+' 个汉字查号，标点与分行按诗体补齐。')+
-    '<div class="pField"><div class="row"><label for="pPoemNo">编号</label>'+(opening?'<button type="button" class="link" id="pPoemStart">回到开篇</button>':'')+'</div><textarea id="pPoemNo" inputmode="numeric" rows="3" spellcheck="false" placeholder="输入十进制正整数"></textarea></div>'+
-    '<label class="pField">诗文<textarea id="pPoemText" rows="'+(total>55?8:4)+'" spellcheck="false" placeholder="粘贴诗文查号"></textarea></label>',
-    [cancel,['按编号生成',()=>{
-      const text=poem($('pPoemNo').value),poemIndex=rank(text);
-      close();stopMotion();
-      remember({text,poemIndex,order:name,body:body()},true);
-    }]]);
-  const num=$('pPoemNo'),verse=$('pPoemText'),submit=$('pmFoot').lastElementChild;
-  // 按诗体一次排版。编号、反查和开篇切换只更新内容，保留用户的光标和窗口尺寸。
-  const lines=template.split('\n');
-  verse.rows=Math.min(8,Math.max(2,lines.length));
-  verse.style.setProperty('--verse-width',Math.max(...lines.map(line=>line.length))*1.04);
-  if(opening)verse.classList.add('pFive');
-  function sync(source,target,convert){
-    $('pmError').hidden=true;
+  function note(t,error=false){
+    status.textContent=t;status.classList.toggle('pyBad',error);
+    verse.classList.toggle('pyTall',verse.value.split(/\r?\n/).length>2);
+    copy.disabled=submit.disabled=!valid;
+  }
+  let lastInput=!s.indexMode;
+  function convert(fromText){
+    lastInput=fromText;
+    const a=fromText?verse:num,b=fromText?num:verse;
+    valid=false;copy.textContent='复制序号';b.value='';
+    for(const t of [a,b])t.removeAttribute('aria-invalid');
+    if(!a.value.trim()){note(fromText?'粘贴或输入诗文后自动查号。':'输入诗云序号后自动取诗。');return}
     try{
-      const value=source.value.trim()?convert(source.value):'';
-      target.value=value;target.scrollTop=0;submit.disabled=!value;
-    }catch(e){target.value='';submit.disabled=true;throw e}
+      b.value=fromText?model.rank(a.value):model.poem(a.value);
+      valid=true;b.scrollTop=0;
+      note('已匹配 '+s.data.seq[selected].name+' · 诗云序号共 '+num.value.replace(/\s/g,'').replace(/^[0０]+/,'').length+' 位');
+    }catch(e){
+      a.setAttribute('aria-invalid','true');note(e.message,true);
+    }
   }
-  num.oninput=safe(()=>sync(num,verse,poem));
-  verse.oninput=safe(()=>sync(verse,num,rank));
-  const restore=$('pPoemStart');
-  function loadText(text){verse.value=text;verse.oninput();num.scrollTop=0;verse.scrollTop=0}
-  if(restore){
-    const refresh=()=>{
-      const same=verse.value===opening;
-      restore.style.visibility=same&&actual===opening?'hidden':'visible';
-      restore.textContent=same?'当前诗文':'回到开篇';
+  function load(value){verse.value=value;verse.scrollTop=0;convert(true)}
+  let fromText=!s.indexMode;
+  function direction(useText,focus){
+    fromText=useText;
+    byText.setAttribute('aria-pressed',String(useText));byNum.setAttribute('aria-pressed',String(!useText));
+    $('pyPair').prepend($(useText?'pyVerseBox':'pyNumberBox'));
+    if(focus){
+      const el=useText?verse:num;
+      if(valid||el.value.trim()||!verse.value.trim()&&!num.value.trim())convert(useText);
+      el.focus();el.select();
+    }
+  }
+  async function copyNumber(){
+    if(!valid)return;
+    const value=model.rank(verse.value);
+    let copied=false;
+    try{await navigator.clipboard.writeText(value);copied=true}catch{
+      num.value=value;num.focus();num.select();
+      try{copied=document.execCommand('copy')}catch{}
+    }
+    copy.textContent=copied?'已复制':'已选中';if(!copied)note('已选中诗云序号，请手动复制。');
+  }
+  byText.onclick=()=>direction(true,true);
+  byNum.onclick=()=>direction(false,true);
+  forms.onchange=()=>{setup(+forms.value);convert(lastInput)};
+  for(const el of [verse,num]){
+    el.oninput=e=>{if(!e||!e.isComposing)convert(el===verse)};
+    el.oncompositionend=()=>convert(el===verse);
+    el.onpaste=e=>{
+      const t=e.clipboardData&&e.clipboardData.getData('text/plain');
+      if(!t)return;
+      const whole=el===verse?(t.match(/\p{Script=Han}/gu)||[]).length>=model.total:/^[\s\d０-９]+$/.test(t);
+      if(whole&&t.length<=el.maxLength){e.preventDefault();el.value=t.trim();el.scrollTop=0;convert(el===verse)}
     };
-    restore.onclick=()=>{loadText(verse.value===opening?actual:opening);refresh()};
-    num.addEventListener('input',refresh);verse.addEventListener('input',refresh);
-    loadText(!s.openedFiveIndex?opening:actual);
-    s.openedFiveIndex=true;refresh();
-  }else loadText(actual);
+  }
+  $('pyUse').onclick=()=>{setup(current);load(previous.text)};
+  restore.onclick=()=>load(model.opening);
+  $('pyClear').onclick=()=>{verse.value=num.value='';direction(fromText,true)};
+  setup(selected);direction(fromText,false);
+  load(previous&&current===selected?previous.text:model.opening||rendered(s.data.seq[selected].body,undefined,s.data.seq[selected].name));
+  lastInput=fromText;
 }));
 
 // 先等雷霆版的猫动画与可选的正文跟随结束。自动生成不会发出此事件。
@@ -3561,7 +4449,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)hideInvite(
 document.addEventListener('editionchange',e=>{hideInvite();if(e.detail.edition==='pro')inviteDone()});
 
 function help(){
-  show('绷不住了生成器 · 超级版 v1.3','<div class="pHelp"><h3>从七言律诗到量子汇编</h3><p>8 大字库，58 个分类，320 种模板。全部由本机算法生成，断网也能使用。点分类缩小范围，或打开「总览」对照示例。点模板试读，按「生成」写入历史。「返回结果」回到试读前的正文。</p><p>雷霆、娇躁沿用原来的规则。诗云用 6,763 个汉字生成五言、七言、四言、念奴娇等 33 种形式，可按编号取诗。首次使用时，雷霆和娇躁随机生成，其余六库各展示一个首选模板。几何模板的试读是固定示例。点击「生成」会按题型重选点名、条件和构造，正文与图形一起存入历史。56 套模板均可点「看图」，按 1 至 4 分层查看。试试「终极竞赛」中的四道长证明。也可搜「动点」「当且仅当」等词，查看定点证明、轨迹、最值、九点圆等题型。默认随机生成的几何短题可以在图中用左右箭头逐题查看。ASCII 随机模式从 95 个可打印字符中抽取，空格和符号都算长度，末位为半角标点。建工混用图纸索引、砼构件、桩号和测量数据，生成刻意错配的虚构记录，不能作为施工依据。汇编混排不同指令。量子汇编采用 QUANTUM 的寄存器和门操作写法。量子汇编有 46 个模板，涵盖 15 种门。可点「线路图」查看门与原始指令的对应关系。两种汇编都只生成文本，不执行。</p><h3>添加和管理</h3><p>新建、复制或导入 INI 即可扩充字库。每页八个，点「管理」可以搜索并切换字库。雷霆与娇躁常驻。其余预装库可在「管理」中删除并单独恢复，原有副本不受影响。修改预装内容时自动生成副本。自建库保存在当前浏览器，建议另行导出备份。各库的临时概率、字数和最近 20 条结果仅在本次打开期间有效。</p><h3>词库与模板</h3><p>点击词条修改用途。词条按字数和 Unicode 升序排列，改词时自动迁移引用。先在「模板」选一个试读，或写入 <code>1 ， 2 ！</code>。点击「生成」输出整篇。在「名称与分类」中勾选分类，或直接编辑 <code>#【模板分类】</code>。如 <code>动点最值=动弦与定点 | 定比轨迹</code>。旧的 <code>#【顺序】</code> 仍可导入。按模板生成时忽略随机字数与概率。</p><h3>词类与规则</h3><p>在「词库」里打开「词类与规则」，可以按词号分组、试抽和保存。两种汇编的词级占比初始为 0%，在「概率设置」的「详细设置」里调整。它只分配规则内部的比例。模板里用 <code>@规则名</code> 直接抽词，不受这个比例限制。可试读汇编的「交错变奏」或量子汇编的「相位变奏」。</p><h3>配置与导出</h3><p>在「词类与规则」中使用 <code>#【条件】</code> 关联取值。如表内有 <code>互余=35°→55°</code>，抽到 35° 后可用 <code>{X→互余}</code> 取 55°。用 <code>#【定式】</code> 指定行的位置，如 <code>垂心证明/开头=证明：</code> 或 <code>垂心证明/结尾=命题得证。</code>。位置也可用第2行、倒数第2行。点击「☆ 首选」指定首次展示，INI 写作 <code>#【首选】随机</code> 或 <code>#【首选】模板=动弦与定点</code>。未指定时使用随机生成。INI 保留基础栏目，支持 <code>#【词库】</code>、<code>#【词类】</code>、<code>#【词级规则】</code> 和 <code>#【模板】</code>。<code>#【换行】</code> 可用空格列出「智能分行 每句一行 保留原文」，首项为默认。留空或省略即开放三种。单独写「逐行」可锁定整行输出。逐行模式下，随机片段和模板词号各占一行，字数设置改为行数。旧版会忽略这些扩展。导出时写入当前概率。修改概率不会改变之前的结果。</p><p class="pAbout">© 2026 <a href="https://rcswex.github.io/" target="_blank" rel="noopener noreferrer">陈文戈</a>　|　使用 GPT-6.3 Astra 制作</p></div>',[['知道了',close]]);
+  show('绷不住了生成器 · 超级版 v1.3','<div class="pHelp"><h3>从七言律诗到量子汇编</h3><p>8 大字库，58 个分类，320 种模板。全部由本机算法生成，断网也能使用。点分类缩小范围，或打开「总览」对照示例。点模板试读，按「生成」写入历史。「返回结果」回到试读前的正文。</p><p>雷霆、娇躁沿用原来的规则。诗云以五言绝句开篇。「意境创作」首篇赛博，第二篇绷系，第三篇起默认随机抽取六种意境，三分之一是现代抽象。赛博写义体和数字分身。绷系只用雷霆与娇躁主副库中符合诗云字表的 71 字。选定意境后可连续创作，本页记住已写过的诗，减少整句重复。「随机索引」从 6,763 个汉字抽字，保留「啊啊啊啊唉」开篇。点「诗云索引」可输入诗云序号取诗，也可粘贴正文反查。33 种诗体都按字数、断句和复字检查，不限平仄与韵部。</p><p>首次使用时，雷霆和娇躁随机生成，其余六库各展示一个首选模板。几何模板的试读是固定示例。点击「生成」会按题型重选点名、条件和构造，正文与图形一起存入历史。56 套模板均可点「看图」，按 1 至 4 分层查看。试试「终极竞赛」中的四道长证明。也可搜「动点」「当且仅当」等词，查看定点证明、轨迹、最值、九点圆等题型。默认随机生成的几何短题可以在图中用左右箭头逐题查看。ASCII 随机模式从 95 个可打印字符中抽取，空格和符号都算长度，末位为半角标点。建工混用图纸索引、砼构件、桩号和测量数据，生成刻意错配的虚构记录，不能作为施工依据。汇编混排不同指令。量子汇编采用 QUANTUM 的寄存器和门操作写法。量子汇编有 46 个模板，涵盖 15 种门。可点「线路图」查看门与原始指令的对应关系。两种汇编都只生成文本，不执行。</p><h3>添加和管理</h3><p>新建、复制或导入 INI 即可扩充字库。每页八个，点「管理」可以搜索并切换字库。雷霆与娇躁常驻。其余预装库可在「管理」中删除并单独恢复，原有副本不受影响。修改预装内容时自动生成副本。自建库保存在当前浏览器，建议另行导出备份。各库的临时概率、字数和最近 20 条结果仅在本次打开期间有效。</p><h3>词库与模板</h3><p>点击词条修改用途。词条按字数和 Unicode 升序排列，改词时自动迁移引用。先在「模板」选一个试读，或写入 <code>1 ， 2 ！</code>。点击「生成」输出整篇。在「名称与分类」中勾选分类，或直接编辑 <code>#【模板分类】</code>。如 <code>动点最值=动弦与定点 | 定比轨迹</code>。旧的 <code>#【顺序】</code> 仍可导入。按模板生成时忽略随机字数与概率。</p><h3>词类与规则</h3><p>在「词库」里打开「词类与规则」，可以按词号分组、试抽和保存。两种汇编的词级占比初始为 0%，在「概率设置」的「详细设置」里调整。它只分配规则内部的比例。模板里用 <code>@规则名</code> 直接抽词，不受这个比例限制。可试读汇编的「交错变奏」或量子汇编的「相位变奏」。</p><h3>配置与导出</h3><p>在「词类与规则」中使用 <code>#【条件】</code> 关联取值。如表内有 <code>互余=35°→55°</code>，抽到 35° 后可用 <code>{X→互余}</code> 取 55°。用 <code>#【定式】</code> 指定行的位置，如 <code>垂心证明/开头=证明：</code> 或 <code>垂心证明/结尾=命题得证。</code>。位置也可用第2行、倒数第2行。点击「☆ 首选」指定首次展示，INI 写作 <code>#【首选】随机</code> 或 <code>#【首选】模板=动弦与定点</code>。未指定时使用随机生成。INI 保留基础栏目，支持 <code>#【词库】</code>、<code>#【词类】</code>、<code>#【词级规则】</code> 和 <code>#【模板】</code>。<code>#【换行】</code> 可用空格列出「智能分行 每句一行 保留原文」，首项为默认。留空或省略即开放三种。单独写「逐行」可锁定整行输出。逐行模式下，随机片段和模板词号各占一行，字数设置改为行数。旧版会忽略这些扩展。导出时写入当前概率。修改概率不会改变之前的结果。</p><p class="pAbout">© 2026 <a href="https://rcswex.github.io/" target="_blank" rel="noopener noreferrer">陈文戈</a>　|　使用 GPT-6.3 Astra 制作</p></div>',[['知道了',close]]);
 }
 const liteHelp=$('helpBtn').onclick,liteFile=$('file').onchange;
 $('helpBtn').onclick=()=>active?help():liteHelp();
@@ -3585,6 +4473,16 @@ function edition(mode){
   else if(displayed)renderReading(true);
 }
 document.addEventListener('editionchange',e=>edition(e.detail.edition));
+// 三个按钮随页面复用。只在对应窗口打开后撤掉该按钮的提示。
+for(const [id,panel] of [['pdOpen','pDiagram'],['pqOpen','pCircuit'],['pPoemIndex','pModal']]){
+  const button=$(id);
+  button.classList.add('pGlint');
+  button.addEventListener('click',function opened(){
+    if(button.hidden||!$(panel).open)return;
+    button.classList.remove('pGlint');
+    button.removeEventListener('click',opened);
+  });
+}
 let lastWidth=innerWidth,resizeId;
 window.addEventListener('resize',()=>{
   if(innerWidth===lastWidth)return;

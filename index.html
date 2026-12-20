@@ -5,17 +5,28 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <meta name="description" content="在雷霆和娇躁之间切换，调一调概率，随机生成一段文字。支持导入和导出 INI 字库。">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta property="og:type" content="website">
+<meta property="og:title" content="绷不住了生成器">
+<meta property="og:description" content="从七言律诗到量子汇编：8 大字库 · 58 个分类 · 320 种模板">
+<meta property="og:url" content="https://rcswex.github.io/bbzl/">
+<meta property="og:image" content="https://rcswex.github.io/bbzl/assets/images/icon.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="绷不住了生成器的正式图标">
+<meta name="twitter:card" content="summary">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <title>绷不住了生成器 · 雷霆版 v1.2</title>
 <meta name="author" content="陈文戈">
 <link rel="icon" type="image/svg+xml" href="./assets/images/cat-thunder.svg">
+<link rel="apple-touch-icon" href="./assets/images/icon.png">
+<link rel="manifest" href="./manifest.webmanifest">
 <link rel="stylesheet" href="./assets/css/style.css?rev=2241487067">
 <script defer src="./assets/js/engine.js?rev=04fc3c4a03"></script>
 <script defer src="./assets/js/config.js?rev=475c7e30fa"></script>
 
-<link rel="stylesheet" href="./assets/css/pro.css?rev=4559ddb939">
-<script defer src="./banks/pro/offline.js?rev=0a1457a02f"></script>
-<script defer src="./assets/js/pro.js?rev=96f1128d2d"></script>
+<link rel="stylesheet" href="./assets/css/pro.css?rev=5341b5f185">
+<script defer src="./banks/pro/offline.js?rev=3cb5873197"></script>
+<script defer src="./assets/js/pro.js?rev=6be7ba7454"></script>
 <script defer src="./assets/js/app.js?rev=edaac9589b"></script>
 </head>
 <body aria-busy="true">
@@ -207,8 +218,11 @@
     <div class="row"><h2><svg class="ic" aria-hidden="true"><use href="#px-books"/></svg> 我的字库</h2><div class="actions"><button class="link" id="pbManage"><svg class="ic" aria-hidden="true"><use href="#px-edit"/></svg> 管理</button><button id="pbNew" class="link"><svg class="ic" aria-hidden="true"><use href="#px-plus"/></svg> 新建</button></div></div>
     <div id="pbList" aria-label="选择字库"></div>
     <div id="pbBankNav" hidden><button id="pbBack" aria-label="上一页字库"><svg class="ic" aria-hidden="true"><use href="#px-left"/></svg></button><button id="pbPage" title="按名字查找字库"><svg class="ic" aria-hidden="true"><use href="#px-search"/></svg> <span></span></button><button id="pbForward" aria-label="下一页字库"><svg class="ic" aria-hidden="true"><use href="#px-right"/></svg></button></div>
-    <div class="row pSep"><h2><svg class="ic" aria-hidden="true"><use href="#px-slider"/></svg> 生成设置</h2><div class="actions"><button class="link" id="pbFeature" aria-label="设置本库首选">☆ 首选</button><button class="link" id="pbReset"><svg class="ic" aria-hidden="true"><use href="#px-reset"/></svg> 重置</button></div></div>
+    <div class="row pSep"><h2><svg class="ic" aria-hidden="true"><use href="#px-slider"/></svg> 生成设置</h2><div class="actions"><button class="link" id="pyFree" hidden title="按字数自由随机生成">散字</button><button class="link" id="pbFeature" aria-label="设置本库首选">☆ 首选</button><button class="link" id="pbReset"><svg class="ic" aria-hidden="true"><use href="#px-reset"/></svg> 重置</button></div></div>
     <div class="pMode"><button id="pbRandom" aria-pressed="true"><svg class="ic" aria-hidden="true"><use href="#px-mix"/></svg> 随机生成</button><button id="pbOrder" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#px-list"/></svg> 模板生成</button></div>
+    <div class="pMode" id="pyMode" hidden role="group" aria-label="诗云生成方式">
+      <button id="pyCompose" aria-pressed="true"><svg class="ic" aria-hidden="true"><use href="#px-edit"/></svg> 意境创作</button><button id="pyRandom" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#px-mix"/></svg> 随机索引</button>
+    </div>
     <div id="prOptions">
       <div class="row pQty"><label class="label" id="pbLengthLabel" for="pbLength">生成字数</label><div class="stepper"><button id="pbDec" aria-label="减少字数">−</button><input id="pbLength" min="1" max="50000" type="number" inputmode="numeric" value="100"><button id="pbInc" aria-label="增加字数">+</button></div></div>
       <div class="quick" id="pbQuick"><button>50</button><button>100</button><button>200</button><button>500</button></div>
@@ -233,7 +247,7 @@
         <div id="poList" aria-label="模板列表"></div>
         <div id="poEmpty" hidden><span>没有匹配的模板</span><button class="link" id="poClear">清除筛选</button></div>
       </div>
-      <button id="pPoemIndex" hidden><svg class="ic" aria-hidden="true"><use href="#px-books"/></svg> 诗云索引 <span></span><svg class="ic" aria-hidden="true"><use href="#px-right"/></svg></button><div id="poFacts"></div><div id="poSample"></div>
+      <div id="pyBar" hidden><select id="pyTheme" hidden aria-label="创作意境"></select><button id="pPoemIndex" hidden aria-haspopup="dialog"><svg class="ic" aria-hidden="true"><use href="#px-books"/></svg> 诗云索引 <span></span><svg class="ic" aria-hidden="true"><use href="#px-right"/></svg></button></div><div id="poFacts"></div><div id="poSample"></div>
     </div>
     <div class="pRun"><button id="pbRun" class="primary"><svg class="ic" aria-hidden="true"><use href="#px-mix"/></svg> <span>生成文本</span></button></div>
   </aside>
